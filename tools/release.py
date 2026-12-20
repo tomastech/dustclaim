@@ -38,7 +38,7 @@ def check_pages(site):
         Thread(target=server.serve_forever, daemon=True).start()
         try:
             subprocess.run(["node", ".umpire/browser.mjs", "--pages", str(server.server_port)],
-                           cwd=ROOT, timeout=120, check=True)
+                           cwd=ROOT, timeout=420, check=True)
         finally:
             server.shutdown()
 
@@ -58,7 +58,9 @@ def source_revision():
 def package(stage, revision):
     source = stage / "Dustclaim-Source.zip"
     web = stage / "Dustclaim-Web.zip"
-    subprocess.run(["git", "archive", "--format=zip", "--output", source, revision], cwd=ROOT, check=True)
+    # Read the checked-out rules without fetching excluded blobs in a sparse clone.
+    subprocess.run(["git", "archive", "--worktree-attributes", "--format=zip", "--output", source, revision],
+                   cwd=ROOT, check=True)
     project = stage / "source"
     with ZipFile(source) as bundle:
         for name in bundle.namelist():

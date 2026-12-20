@@ -395,7 +395,9 @@ async function check() {
     }
     const fieldMeters = [[565, 6, 280, [27, 35, 45]]];
     const activeOrder = x => [x, 664, 30, [255, 171, 85]];
-    const frame = async (label, active, inactive = [], timeout = 15000) => {
+    // Software WebGL on a hosted runner can take several seconds per frame.
+    const frame = async (label, active, inactive = [], timeout = pages ? 60000 : 15000) => {
+      if (pages) console.time(label);
       await page.mouse.move(36, 67);
       const end = Date.now() + timeout;
       do {
@@ -403,7 +405,7 @@ async function check() {
         const png = await page.screenshot();
         const matches = await page.evaluate(async ({ image, active, inactive }) => {
           const bitmap = await createImageBitmap(await (await fetch("data:image/png;base64," + image)).blob());
-          const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
+          const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d", { willReadFrequently: true });
           ctx.drawImage(bitmap, 0, 0);
           bitmap.close();
           const filled = ([x, y, span = 1, rgb]) => {
@@ -423,7 +425,10 @@ async function check() {
           mkdirSync(output, { recursive: true });
           writeFileSync(join(output, label + ".png"), png);
         }
-        if (matches) return png;
+        if (matches) {
+          if (pages) console.timeEnd(label);
+          return png;
+        }
       } while (Date.now() < end);
       throw new Error("Unexpected active controls in " + label);
     };
@@ -462,7 +467,7 @@ async function check() {
     }
     const boot = async () => {
       await page.goto(base);
-      await page.waitForSelector("#status", { state: "hidden", timeout: 30000 });
+      await page.waitForSelector("#status", { state: "hidden", timeout: pages ? 90000 : 30000 });
       await page.waitForTimeout(650);
     };
     if (process.argv.includes("--hitches")) {

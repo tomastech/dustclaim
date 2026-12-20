@@ -48,9 +48,11 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
           unzip -qj Godot_v4.8-stable_export_templates.tpz 'templates/web_nothreads_*.zip' -d "$HOME/.local/share/godot/export_templates/4.8.stable"
       - run: npm ci --prefix .umpire --ignore-scripts --no-audit --no-fund
-      - run: python3 .umpire/game.py all
       - name: Build from the source ZIP and test the unpacked Web ZIP
+        env:
+          GIT_NO_LAZY_FETCH: "1"
         run: python3 tools/release.py
+      - run: python3 .umpire/game.py all
       - name: Save verified downloads
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
