@@ -20,10 +20,10 @@ Use `python3 .umpire/game.py large` for a seven-rival stress test and `python3 .
 
 ## Publish after approval
 
-1. Review the source list, commit identity, licensing choice and [pre-release notes](CHANGELOG.md). Check that the release commit contains no local saves, credentials, raw captures or internal planning records.
-2. Create the public repository, push the reviewed `main` branch and let **Verify** finish. The workflow pins the editor and templates by checksum and builds fresh downloads. Pull requests cannot deploy the site.
-3. Choose **Settings → Pages → Source → GitHub Actions**. Run **Deploy to GitHub Pages** manually from `main`. This calls Verify again and publishes the contents of the tested Web ZIP. Only the deploy job gets Pages write and identity-token permissions.
-4. Open the reported Pages URL. Check a fresh landing, audio activation, touch controls, reload and a saved checkpoint. Verify the browser serves the WebAssembly file as `application/wasm`. Update the README with the confirmed play URL.
+1. Review the source list, commit identity, licensing choice and [pre-release notes](CHANGELOG.md). Keep credentials and local saves out of Git. The repository includes design records and playtest media. [Archive rules](.gitattributes) exclude these from the source ZIP. The packager rejects unexpected files.
+2. Push the reviewed `main` branch and let **Verify** finish. The workflow skips the planning media, checks the editor and template downloads by checksum and builds fresh packages. Pull requests cannot deploy the site.
+3. Keep **Settings → Pages → Source** set to **GitHub Actions**. Run **Deploy to GitHub Pages** manually from `main`. This calls Verify again and publishes the contents of the tested Web ZIP. Only the deploy job gets Pages write and identity-token permissions.
+4. Open the [live game](https://tomastech.github.io/dustclaim/). Check a fresh landing, audio activation, touch controls, reload and a saved checkpoint. Verify the browser serves the WebAssembly file as `application/wasm`.
 5. Tag the exact commit verified for deployment. Attach the two ZIPs and `SHA256SUMS` from the same **Dustclaim** workflow artifact to the GitHub release. Select **Set as a pre-release**. Check both downloads against their checksums.
 
 GitHub Pages hosts the static game files. Keep the optional local model and relay endpoints off the public site.

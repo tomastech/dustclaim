@@ -1,0 +1,9 @@
+# Keep development records in Git while shipping the game and its checks.
+/planning export-ignore
+/AGENTS.md export-ignore
+/docs/Design-and-motion.md export-ignore
+/.umpire/autoplay.py export-ignore
+/.umpire/config.json export-ignore
+/.umpire/fast-paths export-ignore
+/.umpire/package.py export-ignore
+/.umpire/project.md export-ignore
