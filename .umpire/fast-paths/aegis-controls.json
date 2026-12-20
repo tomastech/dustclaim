@@ -1,0 +1,16 @@
+{
+  "id": "aegis-controls",
+  "component": ".",
+  "trigger": "Check AEGIS task switches, manual override and continued base expansion",
+  "steps": [
+    "Run python3 .umpire/game.py test Advisor Opening Steward after importing changed classes.",
+    "Read each test's pass line and check the final count."
+  ],
+  "expected": "Three checks pass for task switches, taking control, saved plans, ongoing expansion and foundry recovery.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For shared simulation, diplomacy, save, UI or engine changes, run python3 .umpire/game.py all and check the AEGIS controls in the current Web preview."
+}

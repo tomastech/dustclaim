@@ -1,0 +1,193 @@
+extends "res://tests/ImpactTest.gd"
+var OUT: String = OS.get_environment("HOME") + "/../takes/"
+func init(s: int, v: int, motion: bool) -> void:
+	assert(GameState.start_game("Kinetix Corp",s,192,2,1,true,0,[],[],true,0))
+	OrbitUI.motion=motion
+	ops.speed=v
+	game._process(0.0)
+	print("LAND ",s," generated ",GameState.generated," campaign ",GameState.campaign," home ",KharosTerrain.HOME," focus ",game.focus," yaw ",game.yaw," zoom ",game.zoom," camera ",game.camera.global_transform," rover ",game.rover.pos," base ",ops.grid.cell_at(KharosTerrain.HOME)," veins ",KharosTerrain.VEINS.slice(0,8))
+func manual() -> void:
+	ops.opening.reset({},false)
+	ops.advisor.set_paused(true)
+	game.hud.folded=true
+	game.follow=false
+	game.notice_seconds=0.0
+	game.hud.show()
+func grab(key: String) -> void:
+	game._process(0.0)
+	for i: int in 2:
+		await RenderingServer.frame_post_draw
+	var pic:=get_viewport().get_texture().get_image()
+	assert(pic.save_png(OUT+key+".png")==OK)
+func _ready() -> void:
+	AudioSynth.muted=true
+	for stem: AudioStreamPlayer in AudioSynth._score:stem.stop()
+	game.set_process(false)
+	game.set_process_input(false)
+	game.set_process_unhandled_input(false)
+	await get_tree().process_frame
+	await run()
+	print("DONE")
+	game.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().quit(0)
+var yaw0:=0.37
+var home:=Vector2(138,-26)
+var pad:=Vector2i(97,19)
+var site:=Vector2(130,-26)
+var field:=Vector2(137,-34)
+var bot:UnitBase
+var plant:BuildingBase
+var film:=false
+var frame:=0
+var series:=""
+var dt:=1.0/30.0
+func view(point:Vector2,z:float=34,angle:float=0.37)->void:
+	game.focus=point
+	game.zoom=z
+	game.yaw=angle
+	game._process(0.0)
+func group(key:String,p:Vector2,full:bool=true)->void:
+	if film:return
+	var time:=ops.events._remaining
+	for rot:int in 2:
+		for storm:int in 2:
+			if not full and storm==1:continue
+			ops.events._remaining=26.5 if storm else time
+			ops.events._apply_weather()
+			for z:int in [17,34,52,86]:
+				if not full and z!=34:continue
+				view(p,z,yaw0+rot*PI)
+				await grab("%s-%d%d-%d"%[key,rot,storm,z])
+	ops.events._remaining=time
+	ops.events._apply_weather()
+	view(p)
+func take() -> void:
+	await RenderingServer.frame_post_draw
+	var pic:=get_viewport().get_texture().get_image()
+	assert(pic.save_jpg(OUT+series+"-%04d.jpg"%frame,0.96)==OK)
+	frame+=1
+func build() -> void:
+	assert(ops.grid.place("Foundation",pad) and ops.grid.place("SilicaRefinery",pad))
+	plant=ops.grid.at(pad)
+func haul(v:int,motion:bool)->void:
+	init(173,v,motion)
+	manual()
+	ops.select_group([])
+	field=Vector2(131,-34) if "near" in series else Vector2(137,-34)
+	view(field)
+	if not film:
+		await group("ridge",Vector2(162,-28))
+		view(field)
+		await grab("pristine")
+	build()
+	var last:=""
+	var middle:=false
+	var dock:=false
+	var credited:=-1
+	var before:=0
+	for i:int in range(1600):
+		game._process(dt)
+		if i+1==360/v:
+			await group("plant",site)
+			view(field)
+		if plant.powered and before==0:
+			before=i+1
+			bot=ops.units.back()
+			ops.vision.refresh()
+			assert(bot.code=="CrawlerHarvester" and ops.seek(bot,2 if "near" in series else 1))
+			ops.select_unit(bot)
+			print("HARVEST ",bot.pos," vein ",ops.vein(2 if "near" in series else 1)," path ",bot.path)
+		if before:
+			if bot.state!=last:
+				print("STEP ",i+1," ",bot.state," ",bot.pos," ",bot.cargo," ",GameState.planets.delivered)
+				last=bot.state
+			if not middle and bot.cargo>=60:
+				middle=true
+				await group("bite",Vector2(147,-36))
+				view(field)
+			if bot.state=="RETURN_TO_REFINERY" and bot.pos.x<141 and bot.pos.x>140 and not film and not FileAccess.file_exists(OUT+"arc.png"):
+				await grab("arc")
+			if not dock and bot.state=="UNLOADING":
+				dock=true
+				await group("dock",field,false)
+				view(field)
+			if credited==-1 and GameState.planets.delivered[0]>0:
+				credited=i+1
+				await group("paid",field,false)
+		if film and (v==4 or i>=1231):await take()
+		if credited>0 and i>credited+24:break
+	print("DONE HAUL ",v," ",motion," ",credited," ",frame," ",ops.history.ruts.size())
+	assert(credited>0)
+	if film:return
+	GameState.planets.open_conflict=true
+	var foe:=ops.spawn(VANGUARD,Vector2(135,-41),NetworkSim.EAST)
+	foe.hp=8
+	var ally:=ops.spawn("BastionTank",Vector2(142,-39),"")
+	ally.face(Vector2.LEFT,1.0)
+	ops.vision.refresh()
+	ops._contacts()
+	for i:int in 120:game._process(dt)
+	print("AFTER ",ops.history.scars," ",ops.history.mines)
+	await group("after",field,false)
+	plant.hp=plant.max_hp*0.25
+	plant.refresh()
+	game._process(dt)
+	await grab("hurt")
+	print("repair ",GameState.credits," ",ops.grid.repair(plant)," ",GameState.credits)
+	game._process(dt)
+	await grab("repair")
+func fight(v:int,motion:bool,overlay:bool,rot:int)->void:
+	init(173,v,motion)
+	manual()
+	GameState.planets.open_conflict=true
+	var lead:=_deploy(VANGUARD,Vector2(-2.5,0),NetworkSim.EAST)
+	var guard:=_deploy("BastionTank",Vector2(7,0))
+	for side:int in [-1,1]:
+		_deploy("BastionTank",Vector2(6,side*4.9))
+		_deploy(VANGUARD,Vector2(5,side*9.6))
+		_deploy(VANGUARD,Vector2(-6,side*5),NetworkSim.EAST)
+		_deploy(VANGUARD,Vector2(-5,side*9.6),NetworkSim.EAST)
+		_deploy("CrawlerHarvester",Vector2(-11,side*3),NetworkSim.EAST)
+	ops.select_unit(guard)
+	ops.vision.refresh()
+	ops._contacts()
+	game.hud.visible=overlay
+	view(CENTER,34,yaw0+PI*rot)
+	print("FIGHT ",series," ",guard.hp," ",lead.hp)
+	if "storm" in series:
+		ops.events._remaining=26.5
+		ops.events._apply_weather()
+	if not film:await grab("pre")
+	for i:int in range(150 if v==1 else 105):
+		game._process(dt)
+		if film:await take()
+		if i==2:
+			print("LIVE ",guard.hp," ",lead.hp," ",ops.battle.shots.size())
+			await group("fire",CENTER)
+		if not film and i==2:
+			game.hud.hide()
+			await grab("bare")
+			game.hud.show()
+		if not film and i==110:await grab("spent")
+	print("FINAL ",guard.hp if is_instance_valid(guard) else 0," ",lead.hp if is_instance_valid(lead) else 0," ",ops.history.scars.size())
+func run() -> void:
+	var args:=OS.get_cmdline_user_args()
+	if args.is_empty() or args[0]=="all":
+		for s:int in [173,951060807]:
+			init(s,1,true)
+			await grab("Home%d"%s)
+		await haul(1,true)
+		await fight(1,true,true,0)
+		if args.is_empty():return
+		args.remove_at(0)
+	film=true
+	for tag:String in args:
+		series=tag
+		frame=0
+		if tag.begins_with("h"):
+			await haul(int(tag[1]),"off" not in tag)
+		else:
+			await fight(int(tag[1]),"off" not in tag,"bare" not in tag,int("rev" in tag))
+

@@ -1,0 +1,55 @@
+extends "res://K03.gd"
+
+func run() -> void:
+	init(173,1,true)
+	manual()
+	var flank:=Vector2(46,51.6)
+	var opposite:=Vector2(46,32.4)
+	var rover:=game.rover
+	var initial:Vector2=rover.pos
+	print("START ",initial)
+	for target:Vector2 in [flank,opposite]:
+		var site:=Vector2i(target.round())
+		var route:=game.find_route(initial,target,false)
+		print("FLANK ",target," cell ",site," solid ",game.navigation.is_point_solid(site)," nearest ",game._nearest(target)," route ",route," open ",game.path_open(initial,route))
+	ops.select_unit(rover)
+	view(CENTER)
+	ops.move_selected(flank)
+	print("MOVE ",rover.state," path ",rover.path," selected ",ops.unit==rover)
+	var closest:=INF
+	for tick:int in 1800:
+		game._process(0.05)
+		closest=minf(closest,flank.distance_to(rover.pos))
+		if tick>20 and rover.path.is_empty():break
+	print("ARRIVE ",rover.pos," nearest_m ",closest," selected ",ops.unit==rover)
+	await grab("arrival")
+	view(CENTER,34,yaw0+PI)
+	await grab("return")
+	init(173,1,true)
+	manual()
+	GameState.planets.open_conflict=true
+	var lead:=_deploy(VANGUARD,Vector2(-2.5,0),NetworkSim.EAST)
+	var guard:=_deploy("BastionTank",Vector2(7,0))
+	var flank_unit:UnitBase
+	for side:int in [-1,1]:
+		_deploy("BastionTank",Vector2(6,side*4.9))
+		flank_unit=_deploy(VANGUARD,Vector2(5,side*9.6))
+		_deploy(VANGUARD,Vector2(-6,side*5),NetworkSim.EAST)
+		_deploy(VANGUARD,Vector2(-5,side*9.6),NetworkSim.EAST)
+		_deploy("CrawlerHarvester",Vector2(-11,side*3),NetworkSim.EAST)
+	ops.select_unit(guard)
+	ops.vision.refresh()
+	ops._contacts()
+	game.hud.visible=true
+	view(CENTER)
+	for i:int in 3:game._process(dt)
+	print("VOLLEY ",guard.hp," ",lead.hp," ",ops.battle.shots.size())
+	await group("fire",CENTER)
+	ops.select_unit(flank_unit)
+	view(CENTER)
+	await grab("forced")
+	print("FORCED ",flank_unit.pos," selected ",ops.unit==flank_unit)
+	for z:int in [17,34,52,86]:
+		view(CENTER,z,yaw0+PI)
+		await grab("tag-%d"%z)
+		print("TAG ",z," ",game.marker," minimap ",game.minimap)

@@ -1,0 +1,56 @@
+{
+  "terrain": {
+    "ConcreteSlab": {
+      "cost_credits": 20, "build_seconds": 1, "max_hp": 100, "power_mw": 0, "triangle_budget": 12
+    }
+  },
+  "buildings": {
+    "CommandCore": {
+      "cost_credits": 1500, "build_seconds": 40, "max_hp": 3000, "power_mw": 50, "triangle_budget": 2400
+    },
+    "GeothermalTap": {
+      "cost_credits": 300, "build_seconds": 10, "max_hp": 900, "power_mw": 150, "triangle_budget": 1400
+    },
+    "SilicaRefinery": {
+      "cost_credits": 600, "build_seconds": 20, "max_hp": 1600, "power_mw": -40, "triangle_budget": 2200,
+      "grants_unit": "CrawlerHarvester", "credits_per_silica": 3
+    },
+    "RadarArray": {
+      "cost_credits": 400, "build_seconds": 12, "max_hp": 600, "power_mw": -30, "triangle_budget": 1450,
+      "range_m": 48
+    },
+    "BotFoundry": {
+      "cost_credits": 800, "build_seconds": 24, "max_hp": 1800, "power_mw": -70, "triangle_budget": 2300
+    },
+    "PulseTurret": {
+      "cost_credits": 250, "build_seconds": 8, "max_hp": 750, "power_mw": -15, "triangle_budget": 1050,
+      "range_m": 16, "damage": 32, "cooldown_seconds": 1.2
+    }
+  },
+  "units": {
+    "CrawlerHarvester": {
+      "cost_credits": 450, "build_seconds": 15, "max_hp": 850, "power_mw": 0, "triangle_budget": 1150,
+      "movement": "ground", "speed_mps": 3, "cargo_capacity": 100, "silica_per_second": 5
+    },
+    "VanguardRover": {
+      "cost_credits": 350, "build_seconds": 10, "max_hp": 540, "power_mw": 0, "triangle_budget": 1400,
+      "movement": "ground", "speed_mps": 7, "range_m": 12, "damage": 28, "cooldown_seconds": 1.5
+    },
+    "KestrelScout": {
+      "campaign_level": 2, "cost_credits": 400, "build_seconds": 11, "max_hp": 300, "power_mw": 0, "triangle_budget": 960,
+      "movement": "ground", "speed_mps": 10, "range_m": 10, "damage": 16, "cooldown_seconds": 1.25
+    },
+    "BastionTank": {
+      "campaign_level": 4, "cost_credits": 700, "build_seconds": 22, "max_hp": 960, "power_mw": 0, "triangle_budget": 1440,
+      "movement": "ground", "speed_mps": 4.5, "range_m": 17, "damage": 72, "cooldown_seconds": 2.6
+    },
+    "SpectreSaboteur": {
+      "cost_credits": 500, "build_seconds": 16, "max_hp": 260, "power_mw": 0, "triangle_budget": 1260,
+      "movement": "ground", "speed_mps": 6, "range_m": 10, "scramble_seconds": 8, "cooldown_seconds": 20
+    },
+    "SkyCraneDrone": {
+      "cost_credits": 550, "build_seconds": 18, "max_hp": 400, "power_mw": 0, "triangle_budget": 1440,
+      "movement": "air", "speed_mps": 10, "lift_capacity": 1
+    }
+  }
+}

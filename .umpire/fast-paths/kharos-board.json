@@ -1,0 +1,19 @@
+{
+  "id": "kharos-board",
+  "component": "planning/kharos",
+  "trigger": "Check the offline Kharos planning board after a filter, layout or command wheel diagram change",
+  "steps": [
+    "Open planning/kharos/Board.html offline in Chrome. Leave the game preview untouched.",
+    "Reset filters. Check 36 tasks, four in Group 1 and eight in Group 3.",
+    "Reset. Select Combat and search K25. Expand visible tasks. Only K25 should open, even though K26 lists K25.",
+    "Select Attack on the diagram. Press Right Arrow for Hold. Select Work and check Unload.",
+    "Reset and expand all tasks. Check for horizontal overflow at 320 and 1440 CSS pixels."
+  ],
+  "expected": "The group counts match. K25 shows one task. The hub shows Aim first, Confirm and Unload in order. Both widths fit.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "If the plan, handoff or controls change, compare all briefs with Tasks.md. Check links and the restart text. Test the board at 320, 450, 768, 851, 1024 and 1440 CSS pixels. Verify gameplay separately when authorised."
+}

@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Move / direct = compass / ["MOVE", false, [(151.0, -18.0)], [-9223371855342072592, 142069466790], "", 0, 0]
+Attack / direct = compass / ["ATTACK_MOVE", false, [(151.0, -18.0)], [-9223371855342072592, 142069466790], "", 0, 0]
+Hold / direct = compass / ["IDLE", true, [], [-9223371855342072592, 142069466790], "", 0, 0]
+Patrol / direct = compass / ["CIRCUIT", false, [(151.0, -18.0)], [-9223371855342072592, 142069466790], "", 0, 0]
+Build / direct = compass / ["IDLE", false, [], [-9223371855342072592, 142069466790], "build", 0, 0]
+Train / direct = compass / ["IDLE", false, [], [-9223371855342072592], "train", 182519336259, 0]
+Unload / direct = compass / ["RETURN_TO_REFINERY", false, [], [-9223371855342072592, 182921989580], "", 0, 0]
+Locate / direct = compass / ["IDLE", false, [], [-9223371855342072592, 142069466790], "", 0, 0]
+Compass parity, stale actions, ownership, fog, payment, previews and planet boundary passed

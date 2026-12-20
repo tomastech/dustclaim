@@ -1,0 +1,14 @@
+KharosHUD Kharos HUD passed. Grouping, cycling, return to preview and no spend at (64, 64)
+Sentry Last sensor, silent fall recovery, incoming fire, grouping, live repairs, rover loss, Locate, breach, fog and retained commands passed
+FieldWheel Field wheel, keyboard, touch, list, interrupts, guarded unload and placement recovery passed
+CommandWheel Ring, list, keyboard, touch-sized targets, cancellation and lost selection passed
+FieldCommands Compass parity, stale actions, ownership, fog, payment, previews and planet boundary passed
+KharosPlacement Kharos placement passed. Four starts, 1100 CR construction, 180 CR repair, 720 CR left. Rise 1.05619539851273
+Arsenal Command bar, cooldowns, paid queue, rank gates, specialists, mesh budgets, combat, reload and Full Auto passed
+WheelRescue 12 rescues from first sight, order strip, immediate cancel and 5-second wheel passed
+KharosLesson Kharos lesson passed / 11 interruptions, Skip, repeat, nine loads, eight safe drills
+KharosClock Kharos focus, zero pause, exit, reset, local scope and 9 cutoff deliveries passed
+Field Field integration passed
+KharosRecovery Kharos recovery passed. Live Locate, repair, escort, load, rebuild and final defence at both speeds.
+KharosPassage Kharos passage passed / peaceful settlement and reconciled standing
+{"actual": "13 checks passed"}

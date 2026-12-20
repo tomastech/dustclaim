@@ -1,0 +1,18 @@
+{
+  "id": "aegis-plans",
+  "component": ".",
+  "trigger": "Review, redirect or cancel one AEGIS map order while other automation continues",
+  "route": "/",
+  "steps": [
+    "Run python3 .umpire/game.py test Plans Envoy Autoplay after importing changed classes.",
+    "Verify independent timers, rejected site changes, pause, trade terms, raid targets and the seeded victory.",
+    "For a current Web export run node .umpire/browser.mjs. Check Plans on desktop and compact screens, enter Redirect, back out and approve."
+  ],
+  "expected": "The selected order waits. Other orders progress, cancellation defers a target and a valid site changes before any credits are spent.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For shared logic, saves or export changes run python3 .umpire/game.py all and python3 .umpire/game.py large. Rebuild the single Web preview and repeat the browser check in .umpire/project.md."
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DUSTCLAIM warlord action",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "target_ip", "message"],
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": ["hack_and_scrub", "build_unit", "launch_raid", "send_diplomacy_msg"]
+    },
+    "target_ip": { "type": "string", "enum": ["192.0.2.1"] },
+    "message": { "type": "string", "maxLength": 120, "pattern": "^[ -~]*$" }
+  }
+}

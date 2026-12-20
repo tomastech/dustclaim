@@ -1,0 +1,1 @@
+SAFE cold launch, placement, rotation, zoom, dynamic insets, canceled Move and issued Attack passed

@@ -1,0 +1,22 @@
+{
+  "id": "dustclaim-campaign",
+  "component": ".",
+  "trigger": "Verify peaceful settlement, weather, scouting, allied expeditions or campaign progression",
+  "route": "/",
+  "steps": [
+    "Run python3 .umpire/game.py test Planet PlanetEvents Survey Match Alliance Autoplay using isolated local homes.",
+    "Run python3 .umpire/game.py test Frontier Render and follow the Firebird check in .umpire/project.md. Check exact deadlines, a pact expiring at the final star, old five-cache saves, the credited partner after reload and both overlapping atlas targets. Use node .umpire/browser.mjs --stars on the refreshed local preview.",
+    "Run python3 .umpire/game.py test Rush Frontier Industry Conflict Economy. Check the 15 ms finish gap, ties, grace cutoff, intercepted cargo and restored docks. Use the Gold rush capture instructions in .umpire/project.md to check Locate and Last haul.",
+    "Run python3 .umpire/game.py test Siege Outpost Frontier Pact. Verify the Titan travel choice and fallback, separate occupation and health bars, hidden and cleared perimeters, a canceled sortie, an unobstructed solo hold, post recovery, the cutoff and old saves. Follow the Siege capture steps in .umpire/project.md. After exporting, run node .umpire/browser.mjs --siege against the local preview with UMPIRE_E2E_OUTPUT_DIR set to a fresh folder.",
+    "Check the sensor boundary in VisionTest and run its graphical capture from .umpire/project.md. Hiding terrain must leave unexplored edges unchanged at both bearings.",
+    "Run python3 .umpire/game.py web and python3 .umpire/game.py preview. Run node .umpire/browser.mjs --planet with UMPIRE_E2E_OUTPUT_DIR set to a new empty local folder.",
+    "Inspect Setup, World, Standings, Share, ConfirmConflict, CompactWorld, CompactStandings and AwayTeam. Verify that backing out of conflict preserves peace and a dispatched scout moves."
+  ],
+  "expected": "Peaceful settlements can end through depletion without a raid. Siege can draw one early attack against the broadcasting outpost. Shares balance, an old save cannot duplicate XP, and the next landing keeps the active orders. The world chart works on both layouts.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For simulation or export changes run python3 .umpire/game.py all and python3 .umpire/game.py large. Run all browser checks and verify the local archive as described in .umpire/project.md."
+}

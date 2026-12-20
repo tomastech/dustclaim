@@ -1,0 +1,20 @@
+{
+  "id": "web-preview",
+  "component": ".",
+  "trigger": "Reuse the current Web build for a local browser play check",
+  "route": "/",
+  "steps": [
+    "If sources changed, run python3 .umpire/game.py web with matching export templates.",
+    "Run python3 .umpire/game.py preview to verify the existing port 8078 preview matches build/web.",
+    "Refresh the game on that origin at 1200 by 750. Start a game, press I and toggle assistance with 0 twice.",
+    "After changes to the HUD, input or canvas run node .umpire/browser.mjs --phone. Set UMPIRE_E2E_OUTPUT_DIR to an empty local directory to inspect the frames.",
+    "Run node .umpire/browser.mjs --safe with another empty UMPIRE_E2E_OUTPUT_DIR. Compare SafeCold, SafeWide, SafeReturn, SafeBottom, SafeMove, TouchMoveAim, SafeAttack, TouchAttackAim, TouchAttackOrder and SafeRefinery. Cancel must retain Move, lifting must issue Attack and preserve selection."
+  ],
+  "expected": "Preview matches build/web. The field opens with AEGIS active. Its controls show paused and resumed states. The phone check keeps scale 1 over eight viewport states, keeps Move armed through pinch and spread, exercises both lift orders and zoom keys, keeps Outpost through touch cancellation, and checks mouse hover separately. Inset changes keep the drawing buffer proportional, including through rotation, zoom and a placement tap.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "If imports, export settings or the engine changed run python3 .umpire/game.py all, rebuild Web in place and repeat the field journey in the project profile. Start python3 preview.py only if port 8078 is free and the preview is stopped."
+}

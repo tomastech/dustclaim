@@ -1,0 +1,93 @@
+"""Run once in a disposable /private/tmp project, before exporting."""
+from pathlib import Path
+import subprocess
+import sys
+
+project = Path.cwd().resolve()
+if not project.is_relative_to(Path("/private/tmp")) or (project/".git").exists():
+    raise SystemExit("Use a fresh non-Git project copy below /private/tmp.")
+source = Path(sys.argv[1]).resolve()
+game = Path("autoload/GameState.gd")
+field = Path("scripts/world/RelayField.gd")
+if "_field_probe" in field.read_text() or "k33_run" in game.read_text():
+    raise SystemExit("Already staged. Use a fresh project copy.")
+subprocess.run([sys.executable, str(source)], check=True)
+
+def once(s, old, new):
+    if s.count(old) != 1:
+        raise SystemExit(f"Unexpected source shape at {old!r}. Discard this copy.")
+    return s.replace(old, new, 1)
+
+# Supply an isolated career before the ordinary profile reader and terrain configuration.
+g = once(game.read_text(), "func _ready() -> void:\n\tplanets.read_profile()", '''var k33_run: bool = false
+
+func _ready() -> void:
+	if OS.has_feature("web"):
+		var win: JavaScriptObject = JavaScriptBridge.get_interface("window")
+		if win.k33Probe == "disposable":
+			for path: String in [PlanetRun.PROFILE, SAVE_PATH]:
+				if FileAccess.file_exists(path) or FileAccess.file_exists(path + ".tmp"):
+					print("K33FAIL non-empty profile")
+					return
+			var variant: String = win.location.hash
+			if variant != "#ordinary":
+				var history := {"worlds":1, "xp":100, "last":0, "visited":1}
+				if not write_local(PlanetRun.PROFILE, JSON.stringify(history)):
+					print("K33FAIL career write")
+					return
+			if variant == "#resume":
+				var checkpoint: String = win.k33Checkpoint
+				if checkpoint.is_empty() or not write_local(SAVE_PATH, checkpoint):
+					print("K33FAIL checkpoint write")
+					return
+			k33_run = true
+	planets.read_profile()''')
+
+s = once(field.read_text(), "\t\t_field_probe()\n", "\t\tif GameState.k33_run:\n\t\t\t_field_probe()\n")
+s = once(s, "\tawait _deploy(false, 0, 173, 192, 2, 1, Commanders.Mode.FREE, [], [])", '''	var win: JavaScriptObject = JavaScriptBridge.get_interface("window")
+	var resume: bool = variant == "#resume"
+	var expected: int = 0 if variant == "#ordinary" else 1
+	var boot: Array = [variant, GameState.planets.suggested(), setup.destination, KharosTerrain.biome, setup.load_key.visible]
+	if boot != [variant, expected, expected, 0, resume] or not setup.visible or not setup.campaign:
+		print("K33FAIL boot ", JSON.stringify(boot))
+		return
+	print("BOOT ", JSON.stringify(boot))
+	if expected == 1 and not resume:
+		open_galaxy()
+		await RenderingServer.frame_post_draw
+		galaxy._select(0)
+		await RenderingServer.frame_post_draw
+		galaxy._confirm()
+		await RenderingServer.frame_post_draw
+		if setup.destination != 0 or galaxy.visible:
+			print("K33FAIL galaxy selection")
+			return
+	var deploy_at: int = Time.get_ticks_usec()
+	await _deploy(resume, 0, 173, 192, 2, 1, Commanders.Mode.FREE, [], [])
+	if setup.visible or not FieldOperations.kharos() or KharosTerrain.biome != 0 or GameState.world_seed != 173 or ops.units.size() != 3:
+		print("K33FAIL deployment")
+		return
+	if variant == "#seed":
+		var saved: String = GameState.save_game()
+		if not saved.begins_with("Saved locally"):
+			print("K33FAIL ", saved)
+			return
+		win.k33Checkpoint = FileAccess.get_file_as_string(GameState.SAVE_PATH)
+		print("SEEDED ", saved)
+		return
+	var panel_count: int = 0
+	for child: Node in ops.renderer.get_children():
+		if child is MeshInstance3D and child.visible and not child.is_queued_for_deletion():
+			panel_count += 1
+	var uncovered: Array = [variant, (Time.get_ticks_usec() - deploy_at) / 1000.0, ops.renderer.flash.visible, panel_count, GameState.planets.number]''')
+s = once(s, "\tvar spans: Array[float] = []", "\tvar windows: Array = []\n\tvar spans: Array[float] = []")
+s = once(s, "\t\tif frame >= 24:\n\t\t\tspans.append", '''		if frame in [1,2,3,59,60,61,62,63,119,120,121,122,123]:
+			windows.append([frame, (start - previous) / 1000.0, step / 1000.0])
+		if frame >= 24:
+			spans.append''')
+s = once(s, '\tprint("LIGHT ",JSON.stringify(', '''	print("WINDOW ", JSON.stringify([uncovered, windows]))
+	print("LIGHT ",JSON.stringify(''')
+field.write_text(s)
+game.write_text(g)
+print("Staged ordinary, galaxy, seed and resume for isolated K33 timing.")
+

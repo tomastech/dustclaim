@@ -1,0 +1,19 @@
+const {chromium}=require(process.cwd()+'/.umpire/node_modules/playwright-core');
+const path=require("path");
+(async()=>{
+for(const variant of process.argv.slice(2).length?process.argv.slice(2):["initial","dark","prime"]){
+const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+try {
+const p=await b.newPage({viewport:{width:1440,height:960}});
+await p.route('http://127.0.0.1:8078/**',route=>{
+const file=path.basename(new URL(route.request().url()).pathname)||"index.html";
+return route.fulfill({path:path.join(process.cwd(),"build/web",file)});
+});
+p.on("console",m=>{if(/ERROR|warning|Uncaught|LIGHT|GPU|GL /.test(m.text()))console.log(m.text())});
+p.on('pageerror',err=>console.log("ERROR",String(err)));
+const done=p.waitForEvent('console',{predicate:m=>m.text().startsWith('LIGHT '),timeout:35000});
+await p.goto('http://127.0.0.1:8078/#'+variant);
+await done;
+}finally{await b.close()}
+}
+})().catch(err=>{console.error(err);process.exit(1)})

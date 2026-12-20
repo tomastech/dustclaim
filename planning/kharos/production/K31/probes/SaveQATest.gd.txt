@@ -1,0 +1,241 @@
+extends "res://tests/BasinTest.gd"
+
+const DT := 0.05
+var money := 0
+var count := 0
+var paid := 0
+var phase_at := 0.0
+var residence := 0.0
+
+func _ready() -> void:
+	set_process(false)
+	game.set_process(false)
+	game.parser.set_process(false)
+	AudioSynth.muted = true
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	ops.cargo_delivered.connect(_receipt)
+	if FileAccess.file_exists(GameState.SAVE_PATH):
+		push_error("Fresh profile required")
+		get_tree().quit(1)
+		return
+	for key: int in SEEDS:
+		for phase: String in ["build","outbound","start_dig","dig","return","combat","last","docked"]:
+			_case(key, phase)
+			await get_tree().process_frame
+		_hidden(key)
+		await get_tree().process_frame
+		_case(key, "planet", 1)
+		await get_tree().process_frame
+		_case(key,"legacy")
+		await get_tree().process_frame
+		_wheel(key)
+		await get_tree().process_frame
+	print("CHECKPOINT END")
+	get_tree().quit()
+
+func _receipt(slip: Dictionary) -> void:
+	money += slip.raw
+	paid += slip.delivered
+	count += 1
+	residence = phase_at
+
+func _clear() -> void:
+	phase_at = 0.0
+	money = 0
+	paid = 0
+	count = 0
+	residence = -1.0
+
+func _campaign(key: int, planet: int) -> void:
+	GameState.planets.xp = 0
+	GameState.planets.discoveries = 0
+	assert(GameState.start_game("Kinetix Corp", key, 192, 2, 1, true, Commanders.Mode.FREE, [], [], true, planet))
+	game.follow = false
+	game.edge_pan = Vector2.ZERO
+	ops.advisor.set_paused(true)
+	ops.advisor.plans.drop("build")
+	ops.opening.reset({}, false)
+	ops.speed = 1
+	ops.paused = false
+	ops.vision.refresh()
+	ops._contacts()
+	home = KharosTerrain.HOME
+	pad = GridBuilder.HQ + Vector2i(-4, 4)
+	_clear()
+
+func _find() -> UnitBase:
+	for who: UnitBase in ops.units:
+		if who.code == "CrawlerHarvester" and who.faction.is_empty() and who.hp > 0:
+			return who
+	return null
+
+func _record() -> Dictionary:
+	var run := GameState.planets
+	var bot := _find()
+	var intake := ops.grid.at(pad)
+	var cargo := [0.0,0.0,0.0]
+	var rivals := []
+	var combat := []
+	for unit: UnitBase in ops.units:
+		cargo[Commanders.index(unit.faction)] += unit.cargo
+		if unit.code != "CrawlerHarvester":
+			combat.append([unit.code,unit.faction,snappedf(unit.hp,0.001),unit.state])
+	for ip: String in [NetworkSim.EAST, NetworkSim.WEST]:
+		rivals.append([ops.battle.rivals[ip].credits, int(ops.industry._accounts[ip].owed)])
+	var cuts := 0.0
+	for amount: float in ops.history.removed:
+		cuts += amount
+	return {"credits": GameState.credits, "raw":GameState.raw_silica, "power":GameState.power_mw,
+		"remaining":snappedf(run.remaining,0.0001), "mined":snappedf(cuts,0.0001),
+		"delivered":run.delivered.duplicate(), "shares":run.shares.duplicate(), "rival_cash_debt":rivals,
+		"onboard":cargo.map(func(v: float):return snappedf(v,0.0001)),
+		"hp":bot.hp if bot else -1, "mine":bot.mine if bot else -1, "state":bot.state if bot else "",
+		"bin":snappedf(bot.cargo,0.0001) if bot else -1, "x":bot.pos.x if bot else -1,"z":bot.pos.y if bot else -1,
+		"timer":snappedf(bot.timer,0.0001) if bot else -1, "delivery":count, "paid":paid, "receipt_at":residence,
+		"build":snappedf(intake.remaining,0.0001) if intake else -1, "result":run.result, "combat":combat,
+		"grace":snappedf(run.grace,0.0001), "rank":run.placement()}
+
+func _diff(a: Dictionary,b: Dictionary) -> Dictionary:
+	var changed := {}
+	for k: String in a:
+		if a[k] != b[k]:
+			changed[k] = [a[k],b[k]]
+	return changed
+
+func _play(seconds: float) -> Dictionary:
+	_clear()
+	for i: int in roundi(seconds / DT):
+		phase_at += DT
+		game._process(DT)
+		if GameState.planets.result != "":
+			break
+	return _record()
+
+func _reach(phase: String, key: int, planet: int) -> bool:
+	_campaign(key, planet)
+	for code: String in ["Foundation","SilicaRefinery"]:
+		ops.blueprint(code)
+		if ops.reason(pad) != "":
+			print("SITE ",key,planet,pad,ops.reason(pad))
+			return false
+		ops.place(pad)
+	var active := false
+	var attacked := false
+	for i: int in 2100:
+		game._process(DT)
+		if phase == "build" and i == 206:
+			return true
+		var bot := _find()
+		if not bot:
+			continue
+		if not active:
+			ops.select_unit(bot)
+			assert(ops.seek(bot,0))
+			active = true
+		if phase == "outbound" and bot.state == "SEEK_SILICA" and bot.path.size() > 0 and i >= 450:
+			return true
+		if phase == "start_dig" and bot.cargo > 0:
+			return true
+		if phase == "dig" and bot.state == "HARVESTING" and bot.cargo >= 27:
+			return true
+		if phase == "return" and bot.state == "RETURN_TO_REFINERY" and bot.path.size() > 0:
+			return true
+		if phase == "combat":
+			if not attacked and bot.cargo >= 45:
+				GameState.planets.open_conflict = true
+				var rival := ops.spawn("VanguardRover",game._nearest(bot.pos + Vector2(11,2)),NetworkSim.EAST)
+				rival.travel(bot.pos,"ATTACK")
+				rival.align()
+				ops.vision.refresh()
+				ops._contacts()
+				attacked = true
+			if attacked and bot.hp < bot.maximum:
+				return true
+		if phase in ["docked","planet","legacy","last"] and bot.state == "UNLOADING" and bot.timer < 0.8:
+			if phase == "last":
+				var run := GameState.planets
+				run.remaining = 0
+				ops.patches.fill(0.0)
+				run.grace = bot.timer
+			return true
+	return false
+
+func _case(key: int, phase: String, planet: int = 0) -> void:
+	if not _reach(phase,key,planet):
+		print("UNREACHED ",[key,phase])
+		return
+	var before := _record()
+	var save := GameState.save_game()
+	if not save.begins_with("Saved"):
+		print("UNSAVED ",[key,phase,save])
+		return
+	var old := ops.snapshot().duplicate(true)
+	var span := 8.0 if phase in ["docked","planet","legacy","last"] else 40.0 if phase in ["combat","outbound"] else 29.0
+	var control := _play(span)
+	var tmp := FileAccess.open(GameState.SAVE_PATH + ".tmp",FileAccess.WRITE)
+	tmp.store_string("{")
+	tmp.close()
+	var result := GameState.load_game()
+	if not result.begins_with("Loaded"):
+		print("UNLOADED ",[key,phase,result])
+		return
+	if phase == "legacy":
+		for row: Dictionary in old.units:
+			row.erase("haul")
+			row.erase("dock")
+			row.erase("unload")
+		old.history.erase("ruts")
+		assert(ops.valid(old))
+		ops.reset(old)
+	_clear()
+	var after := _record()
+	var delta := _diff(before,after)
+	var live := _play(span)
+	var changed := _diff(control,live)
+	print("SAVE ",JSON.stringify({"seed":key,"case":phase,"span":span,"before":before,"reload":delta,"drift":changed,
+		"control":control, "final":live,"offline":ops.battle.offline}))
+
+func _hidden(key: int) -> void:
+	_campaign(key,0)
+	var index := 12
+	var point := ops.vein(index)
+	var base := game.rover.pos
+	assert(not ops.vision.sees(point))
+	game.rover.pos = game._nearest(point)
+	game.rover.align()
+	ops.vision.refresh()
+	ops.extract_ore(index,450)
+	ops.history.tick(ops,0.5)
+	var seen := ops.history.mines.get(point,0.0) as float
+	game.rover.pos = base
+	game.rover.align()
+	ops.vision.refresh()
+	assert(not ops.vision.sees(point))
+	ops.extract_ore(index,450)
+	ops.history.tick(ops,0.5)
+	var remembered := ops.known_ore(index)
+	assert(GameState.save_game().begins_with("Saved"))
+	assert(GameState.load_game().begins_with("Loaded"))
+	var restored := ops.history.mines.get(point,0.0) as float
+	var active := ops.known_ore(index)
+	game.rover.pos = game._nearest(point)
+	game.rover.align()
+	ops.vision.refresh()
+	ops.history.tick(ops,0.5)
+	print("HIDDEN ", [key, seen,remembered,restored,active,ops.history.mines.get(point),ops.known_ore(index)])
+
+func _wheel(key: int) -> void:
+	var all: Array = []
+	for i: int in 3:
+		var focused := i == 2
+		assert(_reach("dig",key,0))
+		ops.speed = 4
+		if focused:
+			assert(game.begin_wheel_focus())
+		for frame: int in (25 if i == 0 else 500):
+			game._process(0.0125 if i == 1 else 0.25)
+		if focused:
+			game.end_wheel_focus()
+		all.append(_record())
+	print("WHEEL ", JSON.stringify([key, _diff(all[0],all[2]),_diff(all[1],all[2])]))

@@ -1,0 +1,26 @@
+{
+  "id": "squad-orders",
+  "component": ".",
+  "trigger": "Check direct map orders, formations, selection, patrol routes or live fire",
+  "steps": [
+    "Run python3 .umpire/game.py test Orders Squad Route Arsenal Fire Render Combat Convoy Impact History Sentry Match Industry. Check core theft and defense across waves, touch camera pivot, two-unit drag facing, convoy contact tracking through fog and delivery, working scoops, center and side crystal taps in HistoryTest (seed 173, Vesper Rift, vein 4, zoom 18), movement through the gap and at the former side tip after half extraction, fractional ore inspection, same-tick disappearance at depletion and rival wear on reload. Capture HistoryTest with -- --capture for Refinery-Damage and Refinery-Repaired. Check the 128-scar limit across reload.",
+    "Run python3 .umpire/game.py sentry in a fresh UMPIRE_E2E_OUTPUT_DIR. Check two reports and a breach with Build open at 450×760. Tap the damage report, press comma, then click the breach. Confirm the held crawler and selected rover keep their orders.",
+    "Capture ImpactTest with -- --capture in an empty home. Compare fresh, damaged and repaired pairs, wheel travel and the rotor and engine pod touching down. Run HistoryTest --capture for unselected turret damage and repair, then ImpactTest --bearings to check both wings of the hit cue. See .umpire/project.md for sizes. Verify 12 simultaneous ground losses leave all scars on the first frame at both speeds, with 12 gun decks in the 96-piece cap. Check five chassis, 720 terrain picks and restored relief across six climates. Compare sand and ice captures and verify the owner paint on mixed rovers and scouts. See .umpire/project.md for the two-speed ImpactTest movie. Check LastSensor and LastSensorStill in SentryTest --capture, including the fogged fall reload. The SentryTest --record command in .umpire/project.md recreates the rescue and shootdown. Run node .umpire/browser.mjs --field for the two-biome paint check.",
+    "Check manual overrides, restored routes, selected raids, cooldowns, power cuts, upgrade costs and clicks held across queue completion. After exporting, run node .umpire/browser.mjs --motion in a fresh UMPIRE_E2E_OUTPUT_DIR for desktop and compact controls.",
+    "Run python3 .umpire/game.py spacing for 360 frames at 30 Hz without an export. Repeat with python3 .umpire/game.py spacing --fast for 4× at 60 Hz. Review minimum separation, frames below one and two meters, the longest uninterrupted overlap for one pair and both endpoints at frames 174 and 360.",
+    "Run python3 .umpire/game.py test Fire Impact Sentry. Check clearance, a mid-flight building on the pad and a shootdown over rock. In ImpactTest --capture compare Impact-Burst0 and Impact-Burst1. The hot regions move around the same kill X. The --record replay ends with the frozen camera orbit.",
+    "Run ImpactTest with -- --bearings at 1200×750 as in .umpire/project.md. Require both gold wings in all 256 views. Run RenderTest with -- --capture to compare six planets with Motion On and Off.",
+    "Run python3 .umpire/game.py battle and repeat with --fast to measure visible world and total draw calls in a temporary 20 versus 20 Chrome match. Require zero pairs under two meters at frame 174. Compare both zoom levels in grayscale. Check the ImpactTest sequence through 09, including the rover crossing after a truce and crawler unloading.",
+    "Use FireTest --mix in a disposable movie session as documented in .umpire/project.md. The first four shots alternate channels. Check the quieter armor cue at the victim and one warning on a sustained offscreen hit. Run SentryTest --capture and compare Repair4-Before with Repair4-After.",
+    "Run PlanetEventsTest --mesa at 1200×750 in a fresh home. Require a partial and complete silhouette, a byte-identical clear view and no marker after deselection or fog. Compare battle --fast with battle --fast --storm, using separate UMPIRE_E2E_OUTPUT_DIR values.",
+    "Capture res://tests/FireTest.tscn at 1600×1000 in a disposable home with -- --capture. Inspect Guns, SkyCrane and RearGuard at 1x and 4x. Compare native fire to the --field browser zoom checks in .umpire/project.md.",
+    "In the default campaign, pause AEGIS with 0 and fold the briefing. Place a foundry left of the core. Wait for completion at 4x and pause the match with P. Open Train and click the same Vanguard tile three times. Confirm 3/5 and a 1050 CR deduction, then hover and cancel the middle slot. Confirm 2/5 and a single 350 CR refund."
+  ],
+  "expected": "Thirteen scenes pass. The browser switches between the core, individual units and combined squads, preserves the original icons and shows different actions.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For AI handoff, shared terrain, combat, camera or HUD changes run python3 .umpire/game.py all and replay selection and orders directly on the 3D map."
+}

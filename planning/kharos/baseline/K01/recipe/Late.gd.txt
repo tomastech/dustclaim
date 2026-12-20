@@ -1,0 +1,47 @@
+extends Node
+
+@onready var game: RelayField = $TacticalWorld
+@onready var ops: FieldOperations = game.ops
+@onready var run: PlanetRun = GameState.planets
+
+func boot(n: int) -> void:
+	game.set_process(false)
+	game.open_setup()
+	game.setup.seed_value = n
+	game.setup.destination = 0
+	game.setup.campaign = true
+	game.setup.faction = 0
+	game.setup.rules = [1,2,1]
+	game.setup.start.pressed.emit()
+	game.parser.set_process(false)
+	game._camera(0.0)
+	print("FIXTURE ",[GameState.world_seed,GameState.syndicate,GameState.map_size,GameState.bot_count,GameState.difficulty,GameState.mode,GameState.generated,run.biome,run.limit,GridBuilder.HQ,KharosTerrain.HOME,game.rover.pos,game.focus,game.zoom,game.yaw,game.camera.global_transform])
+	assert(GameState.generated and GameState.world_seed==n and run.limit==8100 and run.biome==0 and GameState.mode==Commanders.Mode.FREE)
+
+func _ready() -> void:
+	boot(173)
+	AudioSynth.muted = true
+	ops.advisor.set_autoplay(true)
+	var peak: int = 0
+	var last: bool = false
+	for i: int in 9600:
+		game.parser._process(0.25)
+		game._process(0.25)
+		if i % 200 == 0:
+			print("LEDGER ",[i+1,run.remaining,run.delivered,run.shares,GameState.credits,ops.units.size()])
+		if ops.units.size() > peak and run.remaining < 4000:
+			peak = ops.units.size()
+			stash("crowd",i)
+		if run.remaining<=0 and run.grace<=3.5 and not last:
+			last=true
+			stash("final",i)
+		if run.result:
+			print("FINISH ",[i+1,run.remaining,run.delivered,run.shares,run.result,run.award,peak])
+			break
+	get_tree().quit()
+
+func stash(label: String,i: int) -> void:
+	var msg: String = GameState.save_game()
+	print("SNAP ",[label,i+1,ops.units.size(),run.grace,msg])
+	if msg.begins_with("Saved"):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(GameState.SAVE_PATH), OS.get_environment("HOME")+"/"+label+".json")

@@ -1,0 +1,170 @@
+extends Node
+
+@onready var game: RelayField = $TacticalWorld
+@onready var ops: FieldOperations = game.ops
+@onready var run: PlanetRun = GameState.planets
+
+func boot(n: int) -> void:
+	game.set_process(false)
+	game.open_setup()
+	game.setup.seed_value = n
+	game.setup.destination = 0
+	game.setup.campaign = true
+	game.setup.faction = 0
+	game.setup.rules = [1,2,1]
+	game.setup.start.pressed.emit()
+	game.parser.set_process(false)
+	game._camera(0.0)
+	print("FIXTURE ",[GameState.world_seed,GameState.syndicate,GameState.map_size,GameState.bot_count,GameState.difficulty,GameState.mode,GameState.generated,run.biome,run.limit,GridBuilder.HQ,KharosTerrain.HOME,game.rover.pos,game.focus,game.zoom,game.yaw,game.camera.global_transform])
+	assert(GameState.generated and GameState.world_seed==n and run.limit==8100 and run.biome==0 and GameState.mode==Commanders.Mode.FREE)
+
+var f: int = 0
+var pad: Vector2i
+var worker: UnitBase
+var plant: BuildingBase
+var last: String
+var drill: int = -1
+var target: UnitBase
+var mode: String
+var end: int
+var start: int
+var out: FileAccess
+var checkpoint: String
+var sim_seconds: float = 0.0
+
+func _ready() -> void:
+	mode=OS.get_environment("MODE")
+	checkpoint=OS.get_environment("CHECK")
+	boot(173)
+	AudioSynth.muted=false
+	game.follow=false
+	game.edge_pan=Vector2.ZERO
+	pad=GridBuilder.HQ+Vector2i(-4,4)
+	out=FileAccess.open(OS.get_environment("HOME")+"/samples.csv",FileAccess.WRITE)
+	out.store_line("frame,t_us,game_step_us,sim_seconds,nodes,objects,static_bytes,video_bytes,world_draw,total_draw,units,credits,raw,standing,reserve,shots")
+	start=Time.get_ticks_usec()
+	end=4050 if mode=="haul" else (594 if mode=="end" else 780)
+	if mode=="end":
+		restore("final")
+		aim(KharosTerrain.HOME,52.0,0.37)
+	elif mode=="haul":
+		ops.advisor.set_paused(true)
+	else:
+		drill=0
+		contact()
+	mark("OPEN")
+func restore(key: String) -> void:
+	DirAccess.copy_absolute(checkpoint+"/"+key+".json",ProjectSettings.globalize_path(GameState.SAVE_PATH))
+	var result: String =GameState.load_game()
+	print("RESTORE ",result," ",[ops.units.size(),run.remaining,run.grace,run.shares])
+	assert(result.begins_with("Loaded"))
+	game._camera(0)
+func aim(focus:Vector2,size:float,yaw:float) -> void:
+	game.focus=focus
+	game.zoom=size
+	game.yaw=yaw
+	game.follow=false
+	game._camera(0)
+	print("SHOT ",f," ",[game.focus,game.zoom,game.yaw,game.camera.global_transform])
+func mark(label:String) -> void:
+	print("EVENT ", f," ",label," ",[GameState.credits,GameState.raw_silica,run.delivered,run.shares,run.remaining,ops.units.size()])
+func begin_build(code:String) -> void:
+	ops.blueprint(code)
+	assert(ops.reason(pad)=="")
+func contact() -> void:
+	ops.advisor.set_paused(true)
+	run.open_conflict=true
+	ops.speed=1 if drill==0 else 4
+	if drill==2:
+		ops.events._weather=0
+		ops.events._remaining=26.0
+		ops.events._apply_weather()
+	aim(Vector2(148,-15),34.0,0.37)
+	worker=ops.spawn("CrawlerHarvester", Vector2(147,-16))
+	worker.cargo=ops.extract_ore(0,100)
+	worker.hp=90
+	ops.select_unit(worker)
+	ops.hold()
+	target=ops.spawn("BastionTank",Vector2(157,-15),NetworkSim.EAST)
+	target.cooldown=0.65
+	target.state="ATTACK"
+	target.hp=minf(340.0,target.maximum)
+	target.heading=PI*0.5
+	target.align()
+	ops.vision.refresh()
+	ops._contacts()
+	mark("DRILL "+str(drill)+" "+ops.events.forecast())
+func _process(_delta:float) -> void:
+	var tick:int=Time.get_ticks_usec()
+	if mode=="haul":
+		match f:
+			108:
+				aim(Vector2(140,-21),40.0,0.37)
+				begin_build("Foundation")
+			160:
+				ops.cancel()
+				mark("CANCEL")
+			190: begin_build("Foundation")
+			228:
+				ops.place(pad)
+				mark("SLAB")
+				begin_build("SilicaRefinery")
+			270:
+				ops.place(pad)
+				plant=ops.grid.at(pad)
+				mark("BUILD")
+			1470:
+				worker=ops.units.back()
+				ops.vision.refresh()
+				ops.select_unit(worker)
+				print("SEEK ",worker.code," ",ops.seek(worker,0))
+				mark("COMMISSION")
+	elif mode=="end":
+		if f==272 and not run.result.is_empty():
+			mark("STANDINGS "+run.result)
+			game.hud.world.open()
+	elif f in [366,573]:
+		boot(173)
+		drill+=1
+		contact()
+	game.edge_pan=Vector2.ZERO
+	game.parser._process(1.0/60)
+	game._process(1.0/60)
+	sim_seconds+=ops.speed/60.0
+	if mode=="haul":
+		if not ops.build.is_empty():
+			ops.update_preview(game.screen(ops.grid.center(pad)))
+		if f>=1470 and is_instance_valid(worker) and worker.state!=last:
+			last=worker.state
+			mark(last+" "+str(worker.pos)+" load "+str(worker.cargo))
+		if f==3910:
+			run.open_conflict=true
+			ops.select_building(plant)
+			ops.battle._damage_home(NetworkSim.EAST,plant,plant.max_hp*0.6)
+			mark("DAMAGE "+str(plant.hp))
+		if f==3980:
+			var price:int=ops.grid.repair_cost(plant)
+			print("PAID ",price," ",ops.grid.repair(plant))
+			mark("REPAIRED "+str(plant.hp))
+	elif mode!="end":
+		var hp:String = str(worker.hp) if is_instance_valid(worker) else "gone"
+		hp+=" vs "+(str(target.hp) if is_instance_valid(target) else "gone")
+		if hp!=last:
+			last=hp
+			mark(hp)
+	var stop:int=Time.get_ticks_usec()
+	out.store_csv_line(PackedStringArray([f,tick-start,stop-tick,sim_seconds,Performance.get_monitor(Performance.OBJECT_NODE_COUNT),Performance.get_monitor(Performance.OBJECT_COUNT),OS.get_static_memory_usage(),RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED),get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),ops.units.size(),GameState.credits,GameState.raw_silica,run.shares[0],run.remaining,ops.battle.shots.size()]))
+	f+=1
+	if f>=end:
+		mark("END "+run.result)
+		out.close()
+		set_process(false)
+		for layer: AudioStreamPlayer in AudioSynth._score:
+			layer.stop()
+		AudioSynth._silence()
+		for frame: int in 18:
+			await get_tree().process_frame
+		await get_tree().process_frame
+		await get_tree().process_frame
+		get_tree().quit()
+

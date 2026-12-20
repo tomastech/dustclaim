@@ -1,0 +1,19 @@
+FieldWheel Field wheel, keyboard, touch, list, interrupts, guarded unload and placement recovery passed
+KharosHUD Kharos HUD passed. Grouping, cycling, return to preview and no spend at (64, 64)
+CommandWheel Ring, list, keyboard, touch-sized targets, cancellation and lost selection passed
+FieldCommands Compass parity, stale actions, ownership, fog, payment, previews and planet boundary passed
+KharosPlacement Kharos placement passed. Four starts, 1100 CR construction, 180 CR repair, 720 CR left. Rise 1.05619539851273
+Arsenal Command bar, cooldowns, paid queue, rank gates, specialists, mesh budgets, combat, reload and Full Auto passed
+WheelRescue 12 rescues from first sight, order strip, immediate cancel and 5-second wheel passed
+KharosLesson Kharos lesson passed / 11 interruptions, Skip, repeat, nine loads, eight safe drills
+Sentry exited 0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Sentry 4x / 27 shots over 481 frames / one warning and audio cue
+Sentry 1x / 27 shots over 1872 frames / one warning and audio cue
+Last sensor, silent fall recovery, incoming fire, grouping, live repairs, rover loss, Locate, breach, fog and retained commands passed
+WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+

@@ -1,0 +1,6 @@
+Native selection, central half of the width and middle 40 percent of the height. Absolute per-channel difference measured in decoded RGB8.
+1440x960   276480 pixels   0 changed over 2 levels   max 0
+320x800   51200 pixels   0 changed over 2 levels   max 0
+390x844   65715 pixels   0 changed over 2 levels   max 0
+450x760   68400 pixels   0 changed over 2 levels   max 0
+768x1024   157056 pixels   0 changed over 2 levels   max 0

@@ -1,0 +1,25 @@
+fixture,seed,route,action,seen_s,withdraw_s,reason,received_s,ore,escort_hp_lost,hauler_hp,end_s,player_cr,raw,East_cr,East_debt,West_cr,West_debt
+authored,173,crossing,Hold,2.13333,11.43333,loss,,0,0.0,0.0,20.6,1220,0,550,0,1500,0
+authored,173,crossing,Unload,2.13333,6.13333,delivered,6.1333,100,0.0,90.0,12.7,1520,0,1350,0,1800,0
+authored,173,crossing,Escort,2.13333,11.11667,repelled,15.1,100,324.0,90.0,18.43333,1520,0,550,0,1500,0
+authored,173,shelf,Hold,1.75,10.41667,loss,,0,0.0,0.0,18.6,1220,0,550,0,1500,0
+authored,173,shelf,Unload,1.75,13.95,delivered,13.95,100,129.6,90.0,24.85,1520,0,550,0,1250,0
+authored,173,shelf,Escort,1.75,9.25,repelled,21.4333,100,518.4,90.0,24.76667,1520,0,550,0,1250,0
+authored,951060807,crossing,Hold,2.03333,11.38333,loss,,0,0.0,0.0,20.53333,1220,0,550,0,1500,0
+authored,951060807,crossing,Unload,2.03333,6.35,delivered,6.35,100,0.0,90.0,13.13333,1520,0,1350,0,1800,0
+authored,951060807,crossing,Escort,2.03333,10.76667,repelled,15.0667,100,324.0,90.0,18.4,1520,0,550,0,1500,0
+authored,951060807,shelf,Hold,2.15,9.98333,loss,,0,0.0,0.0,17.73333,1220,0,550,0,1500,0
+authored,951060807,shelf,Unload,2.15,14.93333,delivered,14.9333,100,129.6,90.0,25.7,1520,0,550,0,1250,0
+authored,951060807,shelf,Escort,2.15,9.55,repelled,22.3167,100,518.4,90.0,25.65,1520,0,550,0,1250,0
+campaign save,173,crossing,Hold,2.13333,11.43333,loss,,0,0.0,0.0,20.6,1220,0,550,0.0,1500,0.0
+campaign save,173,crossing,Unload,2.13333,6.13333,delivered,6.1333,100,0.0,90.0,12.7,1520,0,1350,0.0,1800,0.0
+campaign save,173,crossing,Escort,2.13333,11.11667,repelled,15.1,100,324.0,90.0,18.43333,1520,0,550,0.0,1500,0.0
+campaign save,173,shelf,Hold,1.75,10.41667,loss,,0,0.0,0.0,18.6,1220,0,550,0.0,1500,0.0
+campaign save,173,shelf,Unload,1.75,13.95,delivered,13.95,100,129.6,90.0,24.85,1520,0,550,0.0,1250,0.0
+campaign save,173,shelf,Escort,1.75,9.25,repelled,21.4333,100,518.4,90.0,24.76667,1520,0,550,0.0,1250,0.0
+campaign save,951060807,crossing,Hold,2.03333,11.38333,loss,,0,0.0,0.0,20.53333,1220,0,550,0.0,1500,0.0
+campaign save,951060807,crossing,Unload,2.03333,6.35,delivered,6.35,100,0.0,90.0,13.13333,1520,0,1350,0.0,1800,0.0
+campaign save,951060807,crossing,Escort,2.05,10.78333,repelled,15.0833,100,324.0,90.0,18.41667,1520,0,550,0.0,1500,0.0
+campaign save,951060807,shelf,Hold,2.15,10.05,loss,,0,0.0,0.0,17.8,1220,0,550,0.0,1500,0.0
+campaign save,951060807,shelf,Unload,2.15,14.93333,delivered,14.9333,100,129.6,90.0,25.71667,1520,0,550,0.0,1250,0.0
+campaign save,951060807,shelf,Escort,2.15,9.56667,repelled,22.3333,100,518.4,90.0,25.66667,1520,0,550,0.0,1250,0.0

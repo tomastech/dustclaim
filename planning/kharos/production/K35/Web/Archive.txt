@@ -1,0 +1,8 @@
+Runtime plus tests 542 C4 to C5 ['assets/web/landing.html', 'scripts/world/RelayField.gd', 'scripts/world/UnitRenderer.gd', 'tests/KharosStrikeTest.gd'] unmatched vs workspace 0 []
+web files 9 changes ['index.html', 'index.pck'] current c11045065d31b6513bb9a2d39bc6d7fdeda6f1d81ac62b8179576f31c28947e5 target dac0500b592ec0dc3d80fc5e81b2f6e1a25a55ee8cae25e55a554002daf23d7c
+{"actual": "Preview matches build/web"}
+build/Dustclaim.zip matches 849 files
+build/Dustclaim.zip matches 849 files
+af1d8e4c0f4dd1dfe62f188684069204e81ef47e7b81697f04f9b31dbe5b2c1d  build/Dustclaim.zip
+dac0500b592ec0dc3d80fc5e81b2f6e1a25a55ee8cae25e55a554002daf23d7c  build/web/index.pck
+790b3d92d2f456b510651ef855b10b4b810d032e162a9083e360ac62a017befd  build/web/index.html

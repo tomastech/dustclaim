@@ -1,0 +1,19 @@
+{
+  "id": "kharos-backlog",
+  "component": "planning/kharos",
+  "trigger": "Check the live Kharos IV work order against the original planning snapshot",
+  "steps": [
+    "Use the original local tracker. Read the latest operator direction and planning/kharos/production/K05.md. Set UMPIRE_PLUGIN_ROOT to the installed plugin directory.",
+    "From the project root, run bun \"$UMPIRE_PLUGIN_ROOT/runtime/cli.js\" track list --root \"$PWD\". Parse the JSON locally.",
+    "Find the K00 umbrella from planning/kharos/Tasks.md. Filter issues by planning.parent using its local ID.",
+    "Check the child codes, milestone and planning.blockedBy links against the task index. Count the links and list children without prerequisites.",
+    "Check state before stage. Closed records can retain their prior open stage. Compare direct prerequisites, ownership and production evidence before considering a handoff. Leave records unchanged during the check."
+  ],
+  "expected": "One local milestone contains K00 and 36 children with 84 prerequisite links. K01–K04 supplied the evidence for the approved K05 scope. Board.html and Tasks.md preserve the planning snapshot. No schedule or work starts from this lookup.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "If work has started, the plan changed or any count differs, compare each local record with the current task index. Check both dependencies and acceptance criteria. Report differences without resetting progress or creating duplicates."
+}

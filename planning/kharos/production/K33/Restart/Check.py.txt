@@ -1,0 +1,39 @@
+"""Run with Python 3 from this report's directory. No browser, engine or save writes."""
+import json
+from pathlib import Path
+from math import ceil
+
+def summary(spans):
+    values = sorted(spans)
+    return [round(values[ceil(len(values)*q)-1], 2) for q in (0.50, 0.95, 0.99, 1)]
+
+for test in ["First", "Second", "Restore", "Again"]:
+    for tag in ["5a","6-1","6-2","6-3"]:
+        row = json.loads(Path(f"Commands/{tag}-{test}.json").read_text())
+        frames = row["frames"]
+        # The original run omitted the interval from pressing Enter to the first callback.
+        if frames[0] > row["start"]:
+            frames.insert(0, row["start"])
+        spans = [b-a for a,b in zip(frames,frames[1:])]
+        print(tag, test, summary(spans), len(row["lag"]), row["lost"])
+        if tag.startswith("6-"):
+            assert len(spans) > 200 and not row["lag"] and not row["lost"]
+            assert summary(spans)[1] <= 20 and summary(spans)[2] <= 33.4
+
+for build in (5,6):
+    lines = Path(f"Arrival{build}.log").read_text().splitlines()
+    windows = [json.loads(line[7:]) for line in lines if line.startswith("WINDOW ")]
+    lights = [json.loads(line[6:]) for line in lines if line.startswith("LIGHT ")]
+    assert len(lights) == len(windows) == (9 if build == 6 else 3)
+    for name in ("#ordinary", "#galaxy", "#resume"):
+        assert sum(entry[0] == name for entry in lights) == len(lights)//3
+    for (state,frames), data in zip(windows,lights):
+        name, duration, flash, panels, planet = state
+        assert name == data[0] and data[1] and not flash and panels == 0
+        assert planet == (1 if name == "#ordinary" else 2)
+        assert data[4] == list(range(60,81)) + list(range(120,141))
+        assert data[5:7] == [1,0]
+        print(build, name, duration, [dt for i,dt,_ in frames if i in (61,121)], data[7:], data[2])
+for path in sorted(Path(".").glob("C6?.json")):
+    row = json.loads(path.read_text())
+    print(path, len(row["dt"]), summary(dt for _,dt in row["dt"]))

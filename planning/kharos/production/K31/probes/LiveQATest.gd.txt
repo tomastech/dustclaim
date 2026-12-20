@@ -1,0 +1,99 @@
+extends "res://tests/BasinTest.gd"
+
+func _ready() -> void:
+	set_process(false)
+	game.set_process(false)
+	game.parser.set_process(false)
+	AudioSynth.muted = true
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	for key: int in SEEDS:
+		for mode: String in ["Assisted","Full Auto","Two plants"]:
+			_run(key,mode)
+			await get_tree().process_frame
+	print("LIVE END")
+	get_tree().quit()
+
+func _run(key: int, mode: String) -> void:
+	GameState.planets.xp = 0
+	GameState.planets.completed = 0
+	GameState.planets.discoveries = 0
+	assert(GameState.start_game("Kinetix Corp", key, 192, 2, 1, true, Commanders.Mode.FREE, [], [], true, 0))
+	game.follow = false
+	game.edge_pan = Vector2.ZERO
+	ops.speed = 1
+	ops.paused = false
+	ops.vision.refresh()
+	home = KharosTerrain.HOME
+	if mode == "Full Auto":
+		ops.advisor.set_autoplay(true)
+	elif mode == "Two plants":
+		ops.advisor.set_paused(true)
+		ops.advisor.plans.drop("build")
+		ops.opening.reset({},false)
+		ops.select_unit(game.rover)
+		ops.squad.move(game,home + Vector2(-11,-21))
+	var run := GameState.planets
+	var first := -1.0
+	var last := -1.0
+	var watch := [0,0,0]
+	var actions := 0
+	var active := {}
+	var peak := 0
+	var deficit := 0.0
+	var elapsed := 0.0
+	var toggled := false
+	var survey := false
+	var paid := 0
+	var at_150 := []
+	var plate := [Vector2i(-1,4),Vector2i(-1,4),Vector2i(-4,4),Vector2i(-4,4),Vector2i(-5,0)]
+	var ids := ["Foundation","SilicaRefinery","Foundation","SilicaRefinery","GeothermalTap"]
+	for i: int in 4800:
+		if i % 4 == 0 and mode == "Two plants":
+			var place := i / 4
+			if place < ids.size():
+				var cell: Vector2i = GridBuilder.HQ + plate[place]
+				var code: String = ids[place]
+				ops.blueprint(code)
+				if not ops.reason(cell).is_empty():
+					print("ILLEGAL ",key,code,cell,ops.reason(cell))
+					return
+				var previous := GameState.credits
+				ops.place(cell)
+				paid += previous - GameState.credits
+			for driver: UnitBase in ops.units:
+				if driver.faction != "" or driver.code != "CrawlerHarvester" or driver.holding or driver.carrier:
+					continue
+				if driver not in active:
+					active[driver] = 0 if active.is_empty() else 4
+				if driver.state == "HARVESTING" and ops.hazard.danger(driver) and driver.cargo >= 1:
+					if ops.return_to_base(driver):
+						actions += 1
+				elif driver.state == "IDLE" and driver.cargo == 0 and ops.hazard.warning <= 0 and ops.hazard.breach <= 0:
+					if ops.known_ore(active[driver]) and ops.seek(driver,active[driver]):
+						actions += 1
+					else:
+						for id: int in ops.patches.size():
+							if ops.known_ore(id) and ops.seek(driver,id):
+								actions += 1
+								break
+		var previous := run.delivered[0]
+		game.parser._process(0.25)
+		game._process(0.25)
+		elapsed += game.simulation_delta
+		if run.delivered[0] != previous:
+			if first < 0:
+				first = elapsed
+			last = elapsed
+		if GameState.power_mw < 0:
+			deficit += game.simulation_delta
+		var now := 0
+		for crawler: UnitBase in ops.units:
+			if crawler.faction == "" and crawler.code == "CrawlerHarvester":
+				now += 1
+		peak = maxi(peak,now)
+		if i == 599:
+			at_150 = run.delivered.duplicate()
+		if run.result:
+			break
+	print("LIVE ",JSON.stringify({"mode":mode,"seed":key,"end":run.delivered,"shares":run.shares,"rank":run.placement(),"result":run.result,"elapsed":elapsed,"first":first,"last":last,"deficit":deficit,"peak":peak,"credits":GameState.credits,"manual_build_cost":paid,"manual_haul_actions":actions,"at_150":at_150}))

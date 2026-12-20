@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kharos IV / Listening bench</title>
+<style>
+@font-face{font-family:Chakra;src:url('../../../../assets/textures/ChakraPetch-Bold.ttf')}
+@font-face{font-family:Jet;src:url('../../../../assets/textures/JetBrainsMono.ttf')}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:32px 16px 48px;max-width:980px;background:#141a20;color:#fff4da;font:16px/1.5 system-ui,sans-serif}
+h1,h2{font:clamp(34px,4vw,54px)/1.07 Chakra;margin:.2em 0}
+h2{font-size:26px;margin-top:22px}
+small,button,output,span{font:14px/1.4 Jet;letter-spacing:.03em}
+small{display:block;color:#ffbd66;margin-bottom:8px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+button{color:#d7e4ea;background:#24313b;border:1px solid #43505b;cursor:pointer;padding:12px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #93f4e3;outline-offset:1px}
+button[aria-pressed=true],#score{background:#ffbf62;color:#141a20}
+output{display:block;color:#92eddb;margin-top:10px}
+p{color:#c3ccd2;margin:13px 0}
+section{padding:10px 0 18px;border-bottom:1px solid #43505b}
+article{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+audio{max-width:100%;width:100%}
+select{font-size:16px;background:#151e26;padding:12px;color:#edebdf;border:1px solid #43505b}
+label{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+#answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(147px,1fr));gap:10px;margin:12px 0}
+summary{cursor:pointer;padding:12px 0;color:#ffce85}
+span{color:#92eddb}
+</style>
+</head>
+<body>
+<small>KHAROS IV &nbsp; / &nbsp; K12 &nbsp; / &nbsp; 48 KHZ</small>
+<h1>Listening bench</h1>
+<p>Start quietly. The first twelve sounds use the same playback gain. The two mixes use the proposed event levels. All playback is local.</p>
+<article><label>Level<input id="gain" type="range" min="0" max="1" value=".45" step=".01"></label><button id="stop">Stop</button><span id="current" aria-live="polite"></span></article>
+<section>
+<h2>01 &nbsp; Blind run</h2>
+<p>One sound every two seconds. Pick what happened. Leave uncertain answers blank. Replay by time before revealing the key.</p>
+<audio id="audio" preload="metadata" src="Blind.wav" controls></audio>
+<div id="answers"></div>
+<button id="score">Reveal answers</button>
+<output id="result" aria-live="polite"></output>
+</section>
+<section>
+<h2>02 &nbsp; At the crossing</h2>
+<p>Listen for the alarm while the wheel opens. Does the brass latch at the refinery survive the return fire? Repeat on a small speaker at low volume.</p>
+<nav><button data-clip="Crossing">Stereo mix</button><button data-clip="Quiet-mono">Quiet mono simulation</button><button data-clip="Current-mix">Current game</button><button data-clip="Current-muted">Current game muted</button><button data-clip="Blind">Blind run</button></nav>
+</section>
+<details><summary>03 &nbsp; Individual recordings and alternate takes</summary><nav id="bank"></nav></details>
+<script>
+const $=q=>document.querySelector(q);
+const player=$('#audio');
+const key=['Outgoing hit','Cancel','Threat','Armor hit','Power','Scoop bite','Delivery','Armor hit','Collapse','Delivery','Disabled','Outgoing hit'];
+const labels=[...new Set(key)].sort();
+const choices=labels.map(k=>'<option>'+k+'</option>').join('');
+key.forEach((v,i)=>$('#answers').insertAdjacentHTML('beforeend','<label><span>'+String(i*2).padStart(2,'0')+' s</span><select><option value="">Unsure</option>'+choices+'</select></label>'));
+$('#score').onclick=()=>{
+ let n=0;
+ document.querySelectorAll('select').forEach((el,i)=>{
+ const right=el.value===key[i]; n+=Number(right);
+ el.previousSibling.textContent=(2*i)+' s '+(right?'✓ ':'→ ')+key[i];
+ });
+ $('#result').textContent=n+' of 12 correct. Refresh for a clean sheet.';
+};
+$('#gain').oninput=()=>player.volume=Number($('#gain').value);
+$('#gain').oninput();
+$('#stop').onclick=()=>{player.pause();player.currentTime=0};
+for(let name of 'idle laden bite bite_b deposit deposit_b power received received_b confirmed confirmed_b collapse warning open focus disabled cancel bed'.split(' ')){
+ $('#bank').insertAdjacentHTML('beforeend','<button data-clip="'+name+'">'+name.replace('_b',' B')+'</button>');
+}
+document.querySelectorAll('[data-clip]').forEach(button=>button.onclick=async()=>{
+ const path=button.closest('#bank')?'../../../../assets/audio/kharos/':'';
+ player.src=path+button.dataset.clip+'.wav';
+ document.querySelectorAll('[data-clip]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ $('#current').textContent=button.textContent;
+ try{await player.play()}catch(e){if(e.name!=='AbortError')$('#current').textContent='Playback unavailable'}
+});
+</script>
+</body></html>

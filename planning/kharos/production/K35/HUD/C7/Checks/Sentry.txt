@@ -1,0 +1,6 @@
+Trial 1
+Last sensor, silent fall recovery, incoming fire, grouping, live repairs, rover loss, Locate, breach, fog and retained commands passed
+Trial 2
+Last sensor, silent fall recovery, incoming fire, grouping, live repairs, rover loss, Locate, breach, fog and retained commands passed
+Trial 3
+Last sensor, silent fall recovery, incoming fire, grouping, live repairs, rover loss, Locate, breach, fog and retained commands passed

@@ -1,0 +1,19 @@
+=== takeE
+FOCUS 1
+MIX 12 0.0 6 4 75
+Kharos mix passed / spatial cues, receipt, gates and bounded voices
+481 frames at 30 FPS (movie length: 00:00:16:01), recorded in 00:00:19 (84% of real-time speed).
+=== soft
+FOCUS 1
+MIX 12 0.0 6 4 74
+Kharos mix passed / spatial cues, receipt, gates and bounded voices
+481 frames at 30 FPS (movie length: 00:00:16:01), recorded in 00:00:19 (84% of real-time speed).
+=== mute
+MIX 12 0.0 0 0 0
+Kharos mix passed / spatial cues, receipt, gates and bounded voices
+481 frames at 30 FPS (movie length: 00:00:16:01), recorded in 00:00:19 (84% of real-time speed).
+=== scoreC
+FOCUS 1
+MIX 12 0.0 6 4 75
+Kharos mix passed / spatial cues, receipt, gates and bounded voices
+488 frames at 30 FPS (movie length: 00:00:16:08), recorded in 00:00:19 (84% of real-time speed).

@@ -1,0 +1,17 @@
+{
+  "id": "aegis-autoplay",
+  "component": ".",
+  "trigger": "Check full-match AEGIS priorities, negotiations, automated attacks and player takeover",
+  "steps": [
+    "Run python3 .umpire/game.py test Autoplay Envoy with the current Godot editor.",
+    "Check both scene pass lines. The seeded match must secure victory through real campaign actions.",
+    "In the current preview, open AEGIS with I, change Priorities, select Start Full Auto, then Take Command and issue a direct move."
+  ],
+  "expected": "The autonomous campaign wins after the opening protection period. Offers, trade reserves and manual overrides pass. Command returns to the player.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For shared simulation, economy, diplomacy rules, UI or save changes, run python3 .umpire/game.py all and the browser journey in .umpire/project.md. Recheck a save during an active raid."
+}

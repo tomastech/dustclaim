@@ -1,0 +1,15 @@
+from pathlib import Path
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+import sys,threading,subprocess,os
+root=Path(__file__).parent
+web=Path('build/web').resolve()
+assert web.is_relative_to(Path('/private/tmp')) and (web/'index.html').exists()
+class Quiet(SimpleHTTPRequestHandler):
+ def __init__(self,*args,**kw):super().__init__(*args,directory=str(web),**kw)
+ def log_message(self,*a):pass
+with ThreadingHTTPServer(('127.0.0.1',0),Quiet) as s:
+ port=str(s.server_port)
+ t=threading.Thread(target=s.serve_forever,daemon=True)
+ t.start()
+ subprocess.run(['node',root/sys.argv[1],*sys.argv[2:]],env=dict(os.environ,PORT=port,PLAYWRIGHT_CORE=str(Path('.umpire/node_modules/playwright-core').resolve())),check=True)
+ s.shutdown()

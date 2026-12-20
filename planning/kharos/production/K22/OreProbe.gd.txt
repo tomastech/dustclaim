@@ -1,0 +1,129 @@
+extends "res://tests/HistoryTest.gd"
+
+var probes := 0
+var fallback := 0
+var missed := 0
+var old_hits := 0
+var stale := 0
+var eligible := 0
+var actions := 0
+var branches := 0
+var centers := 0
+
+
+func _ready() -> void:
+	if FileAccess.file_exists(GameState.SAVE_PATH):
+		push_error("Use an isolated test profile.")
+		get_tree().quit(1)
+		return
+	AudioSynth.muted = true
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	game.set_process(false)
+	game.set_process_input(false)
+	game.set_process_unhandled_input(false)
+	OrbitUI.motion = false
+	for key: int in [173, 951060807]:
+		assert(GameState.start_game("Kinetix Corp", key, 192, 2, 1, true, 0, [], [], true, 0))
+		ops.opening.reset({}, false)
+		_view()
+		assert(ops.grid.place("SilicaRefinery", GridBuilder.HQ + Vector2i(-4, 4)))
+		ops.grid.tick(20.0)
+		game.hud.hide()
+		game.follow = false
+		var highest := 0
+		for i: int in game.terrain.ore_tips.size():
+			if game.terrain.ore_tips[i] > game.terrain.ore_tips[highest]:
+				highest = i
+		var point := ops.vein(highest)
+		game.focus = point
+		var nearby := game._nearest(point + Vector2(8, 6))
+		_survey(nearby)
+		var crawler := ops.spawn("CrawlerHarvester", nearby)
+		ops.select_unit(crawler)
+		assert(ops.seek(crawler, highest))
+		crawler.stop()
+		game._process(0.001)
+		var crystals := game.terrain.get_node("AetherSilica") as MultiMeshInstance3D
+		crystals.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var initial := game.terrain.ore_tips[highest]
+		var count: int = game.terrain._shards.size() / KharosTerrain.VEINS.size()
+		print("ORE ", key, " ", highest, " ", point, " ", initial, " ", count)
+		var prior := 0
+		for removed: int in [0, 450, 875, 899, 900]:
+			assert(ops.extract_ore(highest, removed - prior) == removed - prior)
+			prior = removed
+			history.tick(ops, 0.31)
+			assert(ops.known_ore(highest) == (removed < 900))
+			var ht := game.terrain.ore_tips[highest]
+			for z: int in [17, 34, 52, 86]:
+				for yaw: int in 4:
+					game.zoom = z
+					game.yaw = 0.37 + yaw * PI / 2
+					game._process(0.0)
+					var tip := game.screen(point, ht)
+					var base := game.screen(point)
+					var former := game.screen(point, initial * 0.9)
+					if game.project(former).distance_to(point) > 2.6 and former.y < tip.y - 2:
+						stale += 1
+						old_hits += int(ops.known_ore(highest) and ops._ore_pick(highest, game.project(former), former))
+					if removed >= 900:
+						continue
+					var real := await _frame(crystals, true)
+					var empty := await _frame(crystals, false)
+					crystals.visible = true
+					for j: int in count:
+						var slot := highest * count + j
+						var axes: Basis = game.terrain._branch_axes[slot]
+						if axes.y.y <= 0.0:
+							continue
+						for t: float in [0.55, 0.70, 0.85]:
+							var pixel := game.camera.unproject_position(game.terrain._shards[slot].origin + axes.y * t).round()
+							var p := Vector2i(pixel)
+							if not _inside(p, real, empty):
+								continue
+							if j == 0:
+								centers += 1
+							else:
+								branches += 1
+							var target := game.project(pixel)
+							eligible += 1
+							if ops.handle(target, pixel, false) and crawler.state == "SEEK_SILICA" and crawler.mine == highest:
+								actions += 1
+							crawler.stop()
+							ops.select_unit(crawler)
+					var span := ceili(3.0 * 750 / z)
+					for x: int in range(int(base.x) - span, int(base.x) + span, 2):
+						for y: int in range(int(tip.y) - 5, int(base.y) + span, 2):
+							if not _inside(Vector2i(x, y), real, empty):
+								continue
+							var px := Vector2(x, y)
+							probes += 1
+							var ground := game.project(px)
+							var near := base.lerp(tip, minf(1.0, 1.4 / maxf(ht, 0.01)))
+							if ground.distance_to(point) >= 2.6 and px.distance_to(near) >= 22.0 and absf(px.x - base.x) > 10:
+								fallback += 1
+							if not ops._ore_pick(highest, ground, px):
+								missed += 1
+								var c := px + Vector2.ONE * 0.5
+								if missed < 8:
+									print("MISS ", highest, " ", z, " ", yaw, " ", removed, " ", px, " ", ops._ore_pick(highest, game.project(c), c))
+			print("CUT ", key, " ", removed, " ", probes, " ", missed, " ", stale, " ", old_hits, " ", eligible, " ", actions)
+	print("PICKS ", probes, " ", missed, " ", fallback, " ", stale, " ", old_hits, " ", eligible, " ", actions, " ", centers, " ", branches)
+	await get_tree().process_frame
+	get_tree().quit()
+
+
+func _frame(ore: MultiMeshInstance3D, enabled: bool) -> Image:
+	ore.visible = enabled
+	for i: int in 2:
+		await RenderingServer.frame_post_draw
+	return get_viewport().get_texture().get_image()
+
+
+func _inside(p: Vector2i, real: Image, empty: Image) -> bool:
+	for d: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN]:
+		if real.get_pixelv(p + d) == empty.get_pixelv(p + d):
+			return false
+	return true
+

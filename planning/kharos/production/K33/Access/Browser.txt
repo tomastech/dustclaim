@@ -1,0 +1,3 @@
+PHONE pinch, both lift orders, touch cancellation, zoom keys, eight viewport states, Pause, speed, Move, Build, Outpost, Cancel and desktop hover passed
+SAFE cold launch, placement, rotation, zoom, dynamic insets, canceled Move and issued Attack passed
+{"actual": "SENTRY Build, tap, comma, breach and retained commands passed"}

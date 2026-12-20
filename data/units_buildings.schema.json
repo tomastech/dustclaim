@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DUSTCLAIM construction and robot statistics",
+  "type": "object",
+  "required": ["terrain", "buildings", "units"],
+  "additionalProperties": false,
+  "properties": {
+    "terrain": {
+      "type": "object",
+      "required": ["ConcreteSlab"],
+      "additionalProperties": false,
+      "properties": {
+        "ConcreteSlab": {
+          "$ref": "#/$defs/asset",
+          "properties": {"triangle_budget": {"exclusiveMaximum": 20}},
+          "unevaluatedProperties": false
+        }
+      }
+    },
+    "buildings": {
+      "type": "object",
+      "required": ["CommandCore", "GeothermalTap", "SilicaRefinery", "RadarArray", "BotFoundry", "PulseTurret"],
+      "maxProperties": 6,
+      "properties": {
+        "CommandCore": {"properties": {"power_mw": {"const": 50}}},
+        "GeothermalTap": {"properties": {"power_mw": {"const": 150}}},
+        "SilicaRefinery": {"required": ["grants_unit", "credits_per_silica"]},
+        "RadarArray": {"required": ["range_m"]},
+        "BotFoundry": {},
+        "PulseTurret": {"required": ["range_m", "damage", "cooldown_seconds"]}
+      },
+      "patternProperties": {
+        "^.+$": {
+          "$ref": "#/$defs/asset",
+          "properties": {
+            "triangle_budget": {"exclusiveMaximum": 2500},
+            "grants_unit": {"const": "CrawlerHarvester"},
+            "credits_per_silica": {"type": "integer", "minimum": 1}
+          },
+          "unevaluatedProperties": false
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "required": ["CrawlerHarvester", "VanguardRover", "SpectreSaboteur", "SkyCraneDrone", "KestrelScout", "BastionTank"],
+      "maxProperties": 6,
+      "properties": {
+        "CrawlerHarvester": {
+          "required": ["cargo_capacity", "silica_per_second"],
+          "properties": {"triangle_budget": {"exclusiveMaximum": 1200}}
+        },
+        "VanguardRover": {"required": ["range_m", "damage", "cooldown_seconds"]},
+        "KestrelScout": {"required": ["campaign_level", "range_m", "damage", "cooldown_seconds"], "properties": {"campaign_level": {"const": 2}}},
+        "BastionTank": {"required": ["campaign_level", "range_m", "damage", "cooldown_seconds"], "properties": {"campaign_level": {"const": 4}}},
+        "SpectreSaboteur": {"required": ["range_m", "scramble_seconds", "cooldown_seconds"]},
+        "SkyCraneDrone": {"required": ["lift_capacity"], "properties": {"movement": {"const": "air"}}}
+      },
+      "patternProperties": {
+        "^.+$": {
+          "$ref": "#/$defs/asset",
+          "required": ["movement", "speed_mps"],
+          "properties": {
+            "triangle_budget": {"exclusiveMaximum": 1500},
+            "movement": {"enum": ["ground", "air"]},
+            "speed_mps": {"$ref": "#/$defs/positive"},
+            "campaign_level": {"type": "integer", "minimum": 1},
+            "cargo_capacity": {"type": "integer", "minimum": 1},
+            "silica_per_second": {"$ref": "#/$defs/positive"},
+            "scramble_seconds": {"$ref": "#/$defs/positive"},
+            "lift_capacity": {"type": "integer", "minimum": 1}
+          },
+          "unevaluatedProperties": false
+        }
+      }
+    }
+  },
+  "$defs": {
+    "positive": {"type": "number", "exclusiveMinimum": 0},
+    "asset": {
+      "type": "object",
+      "required": ["cost_credits", "build_seconds", "max_hp", "power_mw", "triangle_budget"],
+      "properties": {
+        "cost_credits": {"type": "integer", "minimum": 0},
+        "build_seconds": {"$ref": "#/$defs/positive"},
+        "max_hp": {"type": "integer", "minimum": 1},
+        "power_mw": {"type": "integer", "description": "Net output in MW. Consumers have negative output."},
+        "triangle_budget": {"type": "integer", "minimum": 1},
+        "range_m": {"$ref": "#/$defs/positive"},
+        "damage": {"type": "integer", "minimum": 1},
+        "cooldown_seconds": {"$ref": "#/$defs/positive"}
+      }
+    }
+  }
+}

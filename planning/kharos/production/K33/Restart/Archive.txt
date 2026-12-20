@@ -1,0 +1,19 @@
+count 6
+#crowd True 17.6 0 [40, 13, 16.7, 17.5, 17.6] matching True
+#crowd-fast-storm True 27.3 49 [33, 19, 16.7, 17.5, 20.6] matching True
+#crowd-fast-storm True 29.6 49 [33, 19, 16.7, 17.5, 21.9] matching True
+#crowd True 18.8 0 [40, 13, 16.7, 17.5, 17.6] matching True
+#crowd True 17.8 0 [40, 13, 16.7, 17.4, 17.7] matching True
+#crowd-fast-storm True 27.0 49 [33, 19, 16.6, 17.6, 20.1] matching True
+Runtime plus tests 542 C5 to C6 ['scripts/world/KharosLesson.gd', 'scripts/world/RelayField.gd', 'scripts/world/RivalIndustry.gd', 'scripts/world/RivalSiting.gd', 'scripts/world/UnitRenderer.gd', 'tests/ExpansionTest.gd', 'tests/KharosClockTest.gd', 'tests/KharosLessonTest.gd', 'tests/KharosStrikeTest.gd'] unmatched vs workspace 0 []
+web files 9 changes ['index.html', 'index.pck'] current dac0500b592ec0dc3d80fc5e81b2f6e1a25a55ee8cae25e55a554002daf23d7c target c224857a42a335a8426a920b20275f60dba5307785001e09bf5915360e98b5cb
+{"actual": "Preview matches build/web"}
+build/Dustclaim.zip matches 849 files
+build/Dustclaim.zip matches 849 files
+e0b192425e64209e20ac3e3bb50e8c54cc8be4270b663094b3cefea797350ea3  build/Dustclaim.zip
+c224857a42a335a8426a920b20275f60dba5307785001e09bf5915360e98b5cb  build/web/index.pck
+f6e4be1043e6713b9b58a7950d6c9721c1533f8e36f3e04e0bcb1f3726f45658  build/web/index.html
+SAFE cold launch, placement, rotation, zoom, dynamic insets, canceled Move and issued Attack passed
+{"actual": "Preview matches build/web"}
+build/Dustclaim.zip matches 849 files
+Sun Dec 20 00:55:23 CET 2026

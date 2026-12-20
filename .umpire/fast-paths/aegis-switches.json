@@ -1,0 +1,18 @@
+{
+  "id": "aegis-switches",
+  "component": ".",
+  "trigger": "Verify automatic AEGIS preset changes, competing threats, clear timers or manual overrides",
+  "route": "/",
+  "steps": [
+    "Run python3 .umpire/game.py test Switches Presets Warnings Standing Match using the isolated test homes.",
+    "Check attack priority, interruption of the eight-second clear timer, exact return settings, held edits, changes across checkpoints and invalid slot protection.",
+    "Run python3 .umpire/game.py web and python3 .umpire/game.py preview. Run node .umpire/browser.mjs with UMPIRE_E2E_OUTPUT_DIR set to an empty local folder. Inspect AutoSwitch, CompactSwitch, Override and ManualOverride."
+  ],
+  "expected": "Base attacks preempt lower triggers. Once clear, AEGIS resumes the prior settings. Revert and manual changes hold until the player resumes switches.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "After shared state or simulation changes run python3 .umpire/game.py all and python3 .umpire/game.py large. Run the browser and archive checks from .umpire/project.md."
+}

@@ -1,0 +1,27 @@
+const {chromium}=require(process.cwd()+'/.umpire/node_modules/playwright-core');
+const path=require("path");
+(async()=>{
+for(const input of ["Enter","click"]){
+const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+try {
+const p=await b.newPage({viewport:{width:1200,height:750}});
+await p.route('http://127.0.0.1:8078/**',route=>{
+const file=path.basename(new URL(route.request().url()).pathname)||"index.html";
+return route.fulfill({path:path.join(process.cwd(),"build/web",file)});
+});
+const errors=[];
+p.on("console",m=>{if(/ERROR|Uncaught|SCRIPT ERROR/.test(m.text()))errors.push(m.text())});
+p.on('pageerror',err=>errors.push(String(err)));
+await p.goto('http://127.0.0.1:8078/');
+await p.waitForSelector("#status",{state:"hidden",timeout:35000});
+if(input==="Enter")await p.keyboard.press("Enter");
+else await p.mouse.click(984,687);
+await p.waitForTimeout(3000);
+await p.keyboard.press('p');
+await p.waitForTimeout(360);
+await p.screenshot({path:__dirname+"/instant-"+input+".png"});
+console.log(input,errors);
+if(errors.length) throw Error("Console errors");
+}finally{await b.close()}
+}
+})().catch(err=>{console.error(err);process.exit(1)})

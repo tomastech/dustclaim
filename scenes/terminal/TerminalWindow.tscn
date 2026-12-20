@@ -1,0 +1,98 @@
+[gd_scene format=3 uid="uid://cwksc282ybdb6"]
+
+[ext_resource type="Script" uid="uid://b8h80e6qitpip" path="res://scripts/terminal/TerminalWindow.gd" id="1_ui"]
+[ext_resource type="Script" uid="uid://cx1skiie622yq" path="res://scripts/terminal/CommandParser.gd" id="2_parser"]
+[ext_resource type="PackedScene" uid="uid://d58s70ph2h8t" path="res://scenes/terminal/NetworkMapGraph.tscn" id="4_graph"]
+[ext_resource type="FontFile" uid="uid://0eabq07n8dm5" path="res://assets/textures/JetBrainsMono.ttf" id="5_mono"]
+
+[sub_resource type="Theme" id="Theme_terminal"]
+default_font = ExtResource("5_mono")
+default_font_size = 16
+RichTextLabel/colors/selection_color = Color(0.26, 0.37, 0.42, 1)
+RichTextLabel/constants/line_separation = 5
+
+[node name="TerminalWindow" type="Control" unique_id=2001223360]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_terminal")
+script = ExtResource("1_ui")
+
+[node name="CommandParser" type="Node" parent="." unique_id=713917308]
+script = ExtResource("2_parser")
+
+[node name="Field" type="Button" parent="." unique_id=1958997364]
+layout_mode = 0
+tooltip_text = "Return to the field (Esc)"
+text = "< FIELD"
+
+[node name="Save" type="Button" parent="." unique_id=1223859908]
+layout_mode = 0
+tooltip_text = "Save locally"
+text = "SAVE"
+
+[node name="Load" type="Button" parent="." unique_id=328677498]
+layout_mode = 0
+tooltip_text = "Load checkpoint"
+text = "LOAD"
+
+[node name="Log" type="RichTextLabel" parent="." unique_id=968164788]
+layout_mode = 0
+focus_mode = 2
+scroll_following = true
+context_menu_enabled = true
+selection_enabled = true
+
+[node name="Clear" type="Button" parent="." unique_id=1426807074]
+layout_mode = 0
+tooltip_text = "Clear terminal history from view"
+text = "CLEAR"
+
+[node name="Shortcuts" type="HBoxContainer" parent="." unique_id=71241615]
+layout_mode = 0
+theme_override_constants/separation = 8
+
+[node name="Command" type="LineEdit" parent="." unique_id=626303484]
+layout_mode = 0
+tooltip_text = "Up and down recall commands. Tab completes."
+placeholder_text = "Enter command..."
+max_length = 256
+keep_editing_on_text_submit = true
+flat = true
+caret_blink = true
+
+[node name="Run" type="Button" parent="." unique_id=1423489836]
+layout_mode = 0
+text = "RUN"
+
+[node name="NetworkMapGraph" parent="." unique_id=1371087272 instance=ExtResource("4_graph")]
+layout_mode = 0
+
+[node name="Objective" type="Label" parent="." unique_id=2017662552]
+layout_mode = 0
+autowrap_mode = 3
+
+[node name="Trace" type="Label" parent="." unique_id=325536913]
+layout_mode = 0
+horizontal_alignment = 2
+
+[node name="Job" type="ProgressBar" parent="." unique_id=1132245221]
+visible = false
+layout_mode = 0
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[connection signal="changed" from="CommandParser" to="." method="_refresh"]
+[connection signal="cleared" from="CommandParser" to="Log" method="clear"]
+[connection signal="output" from="CommandParser" to="." method="_output"]
+[connection signal="progress" from="CommandParser" to="." method="_progress"]
+[connection signal="pressed" from="Field" to="." method="_return_to_field"]
+[connection signal="pressed" from="Save" to="." method="_submit" binds= ["save"]]
+[connection signal="pressed" from="Load" to="." method="_submit" binds= ["load"]]
+[connection signal="pressed" from="Clear" to="." method="_submit" binds= ["clear"]]
+[connection signal="text_submitted" from="Command" to="." method="_submit"]
+[connection signal="pressed" from="Run" to="." method="_run"]

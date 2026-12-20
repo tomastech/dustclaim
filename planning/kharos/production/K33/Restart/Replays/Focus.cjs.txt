@@ -1,0 +1,40 @@
+const {chromium} = require(process.cwd()+'/.umpire/node_modules/playwright-core');
+(async () => {
+  for (const run of [1,2,3]) {
+    const browser = await chromium.launch({channel:'chrome'});
+    try {
+      const page = await browser.newPage({viewport:{width:1440,height:960}});
+      const errors = [];
+      page.on('pageerror',e=>errors.push(String(e)));
+      await page.goto('http://127.0.0.1:8078/');
+      await page.waitForSelector('#status',{state:'hidden',timeout:30000});
+      await page.waitForTimeout(1000);
+      await page.mouse.click(152,331);
+      await page.mouse.move(600,415);
+      await page.waitForTimeout(3200);
+      await page.evaluate(()=>{
+        window.taps = [];
+        window.paints = [];
+        addEventListener("keydown",ev=>taps.push([ev.code,ev.timeStamp]),true);
+        new PerformanceObserver(rs=>{
+          for(const e of rs.getEntries()) if(e.name==="keydown")paints.push([e.startTime,e.duration])
+        }).observe({type:'event',durationThreshold:16});
+      });
+      const snap = async name=>page.screenshot({path:__dirname+"/Focus"+run+name+".png"});
+      const key = async (k, capture)=>{
+        await page.keyboard.press(k);
+        await page.waitForTimeout(255);
+        if(capture) await snap(capture);
+      };
+      await key("Backquote","Dial");
+      await key("ArrowRight","Choice");
+      await key("Escape");
+      await key("Shift+Backquote","List");
+      await key("ArrowDown");
+      await key("Escape","Clear");
+      const data = await page.evaluate(()=>taps.map(([key,t])=>[key,t,paints.find(([p])=>p===t)?.[1]??null]));
+      console.log(JSON.stringify({run,chrome:browser.version(),data,errors}));
+      if (errors.length || data.filter(e=>e[0]==='Backquote').length!==2) throw Error('Input error');
+    } finally {await browser.close()}
+  }
+})().catch(err=>{console.error(err);process.exit(1)})

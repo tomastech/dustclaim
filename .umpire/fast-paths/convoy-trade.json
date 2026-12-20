@@ -1,0 +1,16 @@
+{
+  "id": "convoy-trade",
+  "component": ".",
+  "trigger": "Check trade settlement, convoy orders and diplomatic consequences",
+  "steps": [
+    "Run python3 .umpire/game.py test Diplomacy Terms Convoy.",
+    "Check for the three scene pass lines and a successful exit."
+  ],
+  "expected": "Three checks pass for trust, offers, cargo movement, delayed payment, delivery after reload, protection and piracy.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For field, AI, visibility, relay, save or UI changes, run python3 .umpire/game.py all. Verify a shipment and escort in the current preview."
+}

@@ -1,0 +1,38 @@
+{
+  "Kinetix Corp": {
+    "specialty": "VanguardRover",
+    "starting_software": {
+      "cracker_v1.bin": "Gatepress 1.0 / Clears tier 1 firewalls.",
+      "axle.txt": "Kinetix shift memo / Stall the second barrel until the first has recoiled. Save the bearings."
+    },
+    "tech_tree": [
+      {"name": "Kiln plate", "requires": [], "effect": "Fit heavy basalt armor to the VanguardRover."},
+      {"name": "Split breech", "requires": ["Kiln plate"], "effect": "Fire paired ballistic rounds from staggered barrels."},
+      {"name": "Hot bus", "requires": ["Split breech"], "effect": "Draw extra grid power to accelerate foundry assembly."}
+    ]
+  },
+  "Cipher-Vane Collective": {
+    "specialty": "SpectreSaboteur",
+    "starting_software": {
+      "cracker_v1.bin": "Soft Key 1.0 / Clears tier 1 firewalls.",
+      "hush.txt": "Cipher-Vane intercept / The freight beacon repeats every eleven beats. Move on the missing twelfth."
+    },
+    "tech_tree": [
+      {"name": "Echo foil", "requires": [], "effect": "Reduce the radar signature of plated saboteurs."},
+      {"name": "Null coil", "requires": ["Echo foil"], "effect": "Interrupt a turret with a short electromagnetic pulse."},
+      {"name": "Veil canister", "requires": ["Null coil"], "effect": "Keep neural-scrambler gas suspended for longer."}
+    ]
+  },
+  "Aether-Dynamics": {
+    "specialty": "SkyCraneDrone",
+    "starting_software": {
+      "cracker_v1.bin": "Harmonic 1.0 / Clears tier 1 firewalls.",
+      "lift.txt": "Aether-Dynamics flight log / At two meters above the dunes the vibration needle finally held still."
+    },
+    "tech_tree": [
+      {"name": "Flux skids", "requires": [], "effect": "Suspend scout chassis above loose silica."},
+      {"name": "Chord driver", "requires": ["Flux skids"], "effect": "Project a focused acoustic wave from a resonance cannon."},
+      {"name": "Mender swarm", "requires": ["Flux skids"], "effect": "Release autonomous repair drones during airlift."}
+    ]
+  }
+}

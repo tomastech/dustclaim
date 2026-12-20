@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dveqcke36yav6"]
+
+[ext_resource type="Script" uid="uid://d0q683qcqvt3d" path="res://tests/PairTest.gd" id="1_test"]
+[ext_resource type="PackedScene" uid="uid://02qcf7gwpfcg" path="res://scenes/Main.tscn" id="2_game"]
+
+[node name="PairTest" type="Node" unique_id=938231]
+script = ExtResource("1_test")
+
+[node name="Main" parent="." unique_id=1282864378 instance=ExtResource("2_game")]

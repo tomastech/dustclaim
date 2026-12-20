@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://02qcf7gwpfcg"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/TacticalWorld.tscn" id="game"]
+
+[node name="Main" unique_id=1573338419 instance=ExtResource("game")]

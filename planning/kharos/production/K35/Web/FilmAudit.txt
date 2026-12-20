@@ -1,0 +1,9 @@
+FIRST ["manual", 64.8999999999989, 100, 100, 1220, 100]
+Kharos first return passed / one receipt and 100 delivered
+1832 frames at 30 FPS (movie length: 00:01:01:02), recorded in 00:00:35 (174% of real-time speed).
+FIRST ["auto", 60.9333333333332, 52, 46, 1030, 52]
+FINISH ["auto", 4, 476.666666666651, "Seams depleted", [4042, 2046, 1732], [3770, 2046, 2004], 47, 215, 28, 0, 4466]
+Kharos passage passed / peaceful settlement and reconciled standing
+805 frames at 30 FPS (movie length: 00:00:26:25), recorded in 00:01:04 (40% of real-time speed).
+stream,h264,1280,800,70.666667,2120
+stream,h264,1280,800,123.833333,3715

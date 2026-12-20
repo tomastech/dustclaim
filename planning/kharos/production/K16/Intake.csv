@@ -1,0 +1,9 @@
+seed,seam,hot,predicted_without_interruption_s,transfer_or_loss_s,warned,delivered,raw,credits
+173,5,False,41.572,42.8,False,100,100,1220
+173,5,True,41.572,42.8,False,100,100,1220
+173,1,False,33.166,35.0,False,100,100,1220
+173,1,True,33.166,19.65,True,0,0,1220
+951060807,5,False,42.719,43.9,False,100,100,1220
+951060807,5,True,42.719,43.9,False,100,100,1220
+951060807,1,False,33.166,35.0,False,100,100,1220
+951060807,1,True,33.166,19.65,True,0,0,1220

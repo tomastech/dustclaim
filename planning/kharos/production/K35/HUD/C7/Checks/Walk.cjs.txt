@@ -1,0 +1,86 @@
+const {chromium}=require(process.env.PLAYWRIGHT_CORE),path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict')
+const out=path.join(__dirname,process.argv[2])
+fs.mkdirSync(out,{recursive:true})
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ const errors=[]
+ const boot=async page=>{
+  page.on('pageerror',err=>errors.push(String(err)))
+  page.on('console',m=>{if(/ERROR|Uncaught/.test(m.text())) errors.push(m.text())})
+  await page.goto('http://127.0.0.1:'+process.env.PORT+'/')
+  await page.waitForSelector('#status',{state:'hidden',timeout:30000})
+  await page.waitForTimeout(1000)
+ }
+ try{
+  console.log(b.version())
+  const viewport={width:1200,height:750}
+  const page=await b.newPage({viewport,recordVideo:{dir:out,size:viewport}})
+  const session=await page.context().newCDPSession(page)
+  const {windowId}=await session.send('Browser.getWindowForTarget')
+  await session.send('Browser.setWindowBounds',{windowId,bounds:{width:1200,height:837}})
+  await boot(page)
+  const t=Date.now()
+  const shot=async(p,name,ms=730)=>{
+    await p.waitForTimeout(ms)
+    console.log(Date.now()-t,name)
+    await p.screenshot({path:path.join(out,name+'.png'),scale:'css'})
+  }
+  const key=k=>page.keyboard.press(k)
+  await page.mouse.click(984,687)
+  await page.mouse.move(640,495)
+  await shot(page,'Land',2850)
+  await key('i');await shot(page,'Advisor')
+  await key('0');await shot(page,'Manual')
+  await key('0');await shot(page,'Assisted')
+  await key('Escape');await page.waitForTimeout(410)
+  await page.mouse.move(1005,699);await shot(page,'BuildHover')
+  await page.mouse.click(1005,699);await shot(page,'Construction')
+  await page.mouse.move(469,560);await shot(page,'Inspect')
+  await page.mouse.click(1005,699);await page.mouse.move(465,500)
+  await page.waitForTimeout(650)
+  await key('Shift+Backquote');await shot(page,'List')
+  await key('ArrowRight');await shot(page,'Move')
+  await key('Enter');await shot(page,'Target')
+  await page.mouse.click(556,441)
+  await shot(page,'Issued',1450)
+  const file=page.video()
+  await page.close()
+  await file.saveAs(path.join(out,'Take.webm'))
+  const phone=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true})
+  const dev=await phone.context().newCDPSession(phone)
+  await boot(phone)
+  await phone.touchscreen.tap(265,813)
+  await phone.waitForTimeout(2200)
+  await phone.touchscreen.tap(320,60)
+  for(const [width,height,x,y] of [[390,844,357,699],[359,800,328,604],[360,800,327,666],[750,369,719,283]]){
+    await phone.setViewportSize({width,height})
+    await shot(phone,'Field'+width,640)
+    await dev.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:0}]})
+    await phone.waitForTimeout(500)
+    await dev.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    await shot(phone,'Large'+width,420)
+    const p=await phone.screenshot({scale:'css'})
+    const rows=await phone.evaluate(async str=>{
+      const bmp=await createImageBitmap(await(await fetch('data:image/png;base64,'+str)).blob())
+      const canvas=new OffscreenCanvas(bmp.width,bmp.height),ctx=canvas.getContext('2d')
+      ctx.drawImage(bmp,0,0)
+      const data=ctx.getImageData(0,0,bmp.width,bmp.height).data
+      const result=[]
+      for(let y=0;y<bmp.height;y++){
+        let n=0
+        for(let x=0;x<bmp.width;x++){
+          const i=(y*bmp.width+x)*4
+          if(data[i]===33&&data[i+1]===50&&data[i+2]===57)n++
+        }
+        if(n>Math.min(490,bmp.width)*.5)result.push(y)
+      }
+      return result
+    },p.toString('base64'))
+    assert(rows.length>130,'Large list not open at '+width)
+    await phone.touchscreen.tap(width/2,rows[0]-25)
+    await phone.waitForTimeout(350)
+  }
+  assert.deepEqual(errors,[])
+  console.log('Passed enlarged list on 4 layouts, no script errors')
+ } finally{await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

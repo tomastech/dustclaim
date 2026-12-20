@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+LIVE {"at_150":[442,576,576],"credits":864,"deficit":0.0,"elapsed":556.700000000001,"end":[3018,2450,2432],"first":48.5,"last":506.75,"manual_build_cost":0,"manual_haul_actions":0,"mode":"Assisted","peak":4,"rank":1,"result":"Seams depleted","seed":173,"shares":[3018,2450,2432]}
+LIVE {"at_150":[324,584,576],"credits":4342,"deficit":0.0,"elapsed":468.200000000001,"end":[3912,1962,1993],"first":61.25,"last":417.25,"manual_build_cost":0,"manual_haul_actions":0,"mode":"Full Auto","peak":7,"rank":1,"result":"Seams depleted","seed":173,"shares":[3696,1962,2209]}
+LIVE {"at_150":[530,576,576],"credits":7959,"deficit":302.350000000001,"elapsed":606.350000000001,"end":[2553,2696,2653],"first":48.5,"last":556.0,"manual_build_cost":1860,"manual_haul_actions":44,"mode":"Two plants","peak":2,"rank":3,"result":"Seams depleted","seed":173,"shares":[2553,2696,2653]}
+LIVE {"at_150":[335,576,576],"credits":689,"deficit":0.0,"elapsed":601.700000000001,"end":[2573,2608,2620],"first":48.5,"last":547.0,"manual_build_cost":0,"manual_haul_actions":0,"mode":"Assisted","peak":4,"rank":3,"result":"Seams depleted","seed":951060807,"shares":[2573,2608,2620]}
+LIVE {"at_150":[167,576,576],"credits":3371,"deficit":0.0,"elapsed":516.700000000001,"end":[3367,2226,2108],"first":48.5,"last":463.25,"manual_build_cost":0,"manual_haul_actions":0,"mode":"Full Auto","peak":6,"rank":1,"result":"Seams depleted","seed":951060807,"shares":[3226,2226,2249]}
+LIVE {"at_150":[528,576,576],"credits":7671,"deficit":315.050000000001,"elapsed":619.050000000001,"end":[2457,2720,2687],"first":49.0,"last":551.5,"manual_build_cost":1860,"manual_haul_actions":42,"mode":"Two plants","peak":2,"rank":3,"result":"Seams depleted","seed":951060807,"shares":[2457,2720,2687]}
+LIVE END

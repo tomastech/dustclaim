@@ -1,0 +1,31 @@
+extends "res://tests/SaveQATest.gd"
+
+func _ready() -> void:
+	set_process(false)
+	game.set_process(false)
+	game.parser.set_process(false)
+	AudioSynth.muted = true
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	ops.cargo_delivered.connect(_receipt)
+	if FileAccess.file_exists(GameState.SAVE_PATH):
+		push_error("Fresh profile required")
+		get_tree().quit(1)
+		return
+	for key: int in SEEDS:
+		for phase: String in ["early", "tie", "edge", "late"]:
+			_case(key, phase)
+			await get_tree().process_frame
+	print("RACE END")
+	get_tree().quit()
+
+func _reach(phase: String, key: int, planet: int) -> bool:
+	if not super._reach("return", key, planet):
+		return false
+	var run := GameState.planets
+	run.deliver("", 90)
+	run.remaining = 0
+	ops.patches.fill(0.0)
+	var times := {"early":6.2,"tie":6.05,"edge":6.0,"late":5.8}
+	run.grace = float(times[phase]) + (0.0 if key == 173 else 0.3)
+	return true

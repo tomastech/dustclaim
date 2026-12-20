@@ -1,0 +1,90 @@
+{"actual": "Imported project"}
+{"actual": "Exported build/web/index.html"}
+7a36d17667060f59e8579f514ab78b31009c307242e9fb630a61456608f39563  build/web/index.pck
+Advisor AEGIS defense, pause, redeploy, upgrades, saves, hauling, crawler evacuation, patrol safety, repair, scouting, reinforcement and counters passed
+Alliance Seven commanders, expanded resources, FFA, team editing, pacts, friendly fire and saves passed
+Arsenal Command bar, cooldowns, paid queue, rank gates, specialists, mesh budgets, combat, reload and Full Auto passed
+Autoplay Full auto priorities, takeover, saves, Ghost Trail, raids and victory passed
+Biome Six world meshes, buildable shelves, deposits, rival paths and map replay passed
+Bridge Bridge integration passed
+Basin Basin routes, formations, lift, sight, rival access and map isolation passed
+Ceasefire Bilateral ceasefires, raid cancellation, fog, independent opponents and resumed combat passed
+Combat Combat integration, defended core and per-wave loss totals at both speeds passed
+CommandWheel Ring, list, keyboard, touch-sized targets, cancellation and lost selection passed
+Conflict Rival teams, patrols, fog, conversion, funded expeditions, cargo, defense and outpost capture passed
+Convoy Freight movement, escrow, saves, repeated shipments, escorts, interception, protection and piracy passed
+CyberOrders Cyber standing orders, Watch overrides, conditional presets and legacy saves passed
+Defense Signal defense integration passed
+Diplomacy Trust, refusal, timed offers, bot pacts, joint aid, breakups and saved memory passed
+Economy Economy integration passed
+Envoy AEGIS offers, manual control, alliances, routes, swaps, counteroffers, reserves and raid protection passed
+Espionage Espionage fallout, team loyalty, alliance breakups, suspended trade and ceasefire loss passed
+Expansion Seeded placement, mining, multiple captures, guards, relocation and migration passed
+Expedition Seeded exploration, cache orders, rival competition, exclusive awards, perks and save recovery passed
+Field Field integration passed
+FieldCommands Compass parity, stale actions, ownership, fog, payment, previews and planet boundary passed
+FieldWheel Field wheel, keyboard, touch, list, interrupts, guarded unload and placement recovery passed
+Fire SkyCrane, rear guard, armor mix, fog and three weapon profiles passed at 1x and 4x
+Front Scouting, fog, siege, patrols, two live assaults and withdrawal passed
+Galaxy Galaxy selection, legacy terrain, level rewards, six ore markets, travel and replay protection passed
+Garrisons AEGIS garrisons, travel, local interception, player control, losses and replacement passed
+Grid Grid integration passed
+History Five staged structures, per-site damage, repairs, turret commissioning, breach warning and recovery, depletion, 1×/4× haul tracks, capped wreck relief, hidden ore dispatch, dry return, rescout, checkpoint recovery and Titan surface history passed
+Frontier Firebird, deadlines, atlas targeting, 32 dead drops, four perks, rival recovery, 12,000 charts, 125 shuffled decks, legacy radio, eight-entry flight log, six seals, saves and fleet departure passed
+Industry Rival construction, mining, evacuation, recovery and offline deliveries passed
+Intel Bilateral scouting, cache priority, sensor isolation, revocation and expiry passed
+Impact Crossfire, orbiting blast, kill audio, fog, immediate burst scars, air crashes, five ground wrecks, 720 terrain picks, mixed liveries, construction dust, mining, wheel travel, wear, repair and reduced motion passed
+KharosBattery Kharos battery passed / paired muzzle, moving air contact, impact and audio at both speeds
+KharosClock Kharos focus, zero pause, exit, reset, local scope and 9 cutoff deliveries passed
+KharosHUD Kharos HUD passed. Grouping, cycling, return to preview and no spend at (64, 64)
+KharosHaul Kharos haul passed / warning tradeoff, order, pause, recovery, rival knowledge and six final receipts
+KharosHistory Kharos site commits, repair, restored layers, brief sight, hidden work and capped flood passed
+KharosLens Kharos camera passed / 40 mouse and pinch pairs, two seeds and lanes, 2880 orbit picks, pending orders, wheel, storm and sensor boundaries
+KharosDock Kharos dock passed / 24 convoys, 12 interruptions and six final receipts
+KharosMine Kharos mine hold, reload, depletion and final delivery passed
+KharosMix Kharos mix passed / spatial cues, receipt, gates and bounded voices
+KharosLesson Kharos lesson passed / 11 interruptions, Skip, repeat, nine loads, eight safe drills
+KharosPlacement Kharos placement passed. Four starts, 1100 CR construction, 180 CR repair, 720 CR left. Rise 1.05619539851273
+KharosPlant Kharos plant passed. Six commissioning checkpoints, gate, damage, repair, power, loss and rebuild.
+KharosPractice Kharos practice passed / separate map, no relay, temporary rank, career and checkpoint intact
+KharosPassage Kharos passage passed / peaceful settlement and reconciled standing
+KharosPressure Kharos pressure passed / three threats, four counters, two bearings and speeds, refinery recovery and truce
+KharosRecovery Kharos recovery passed. Live Locate, repair, escort, load, rebuild and final defence at both speeds.
+KharosStrike Kharos contact passed / outgoing, incoming, air, unpaired, plant, three surfaces, fog, settling and retention
+KharosTravel Kharos travel, hard stop, turn and lift passed
+Match Setup, generated layouts, active factions, difficulty, pinch anchor, twist, lift order, focus, resize, cross-size loading and rollback passed
+Opening Assisted opening, saved plans, pause, reordering, overrides, redeployment and legacy settings passed
+Orders Pursuit, direct fire, attack move, facing, selected raids and passing at 1x and 4x passed
+Outpost Outposts, takeover, recapture, contested holds, fog, rallies and save restoration passed
+Pact Live pacts, bilateral ceasefire, shared vision, team pairs and both checkpoint layouts passed
+Planet Peaceful depletion, allies, shares, career, replay and new planets passed
+PlanetEvents Six climates, 18 expeditions, six tech discoveries, allied travel, Full Auto, shared payouts and expedition saves passed
+Plans AEGIS map review, independent timers, site redirects, budgets and cancellations passed
+Presets AEGIS presets, live switching, pre-match approval, portable orders and storage protection passed
+Render Shared hulls and gun decks, mesh budgets, dust, camera culling, zoom limits and fog passed
+Restraint AEGIS faction exclusions, garrison reserves, terminal ownership, selective recall and manual raids passed
+RivalSignals Rival intelligence, raid timing, outages, visibility, ceasefires and checkpoint compatibility passed
+Route Looping map patrols, formations, manual override and saved foundry rallies passed
+Rush Gold rush finish order, exact ties, split deliveries, window cutoff and aged reload passed in all 3 modes at 1x and 4x
+Sentry Last sensor, silent fall recovery, incoming fire, grouping, live repairs, rover loss, Locate, breach, fog and retained commands passed
+Siege Titan arrival and fallback, Siege warning, reserve, truce, checkpoint, all control modes and Full Auto defense passed
+SignalPilot AEGIS intercept authority, approval, intelligence, raid timing and checkpoint recovery passed
+RaidLane Raid lane passed / 80 approaches, ledgers, retreats and a ceasefire
+Signals Signal windows, field sabotage, intercepted sight, allied exposure and checkpoint recovery passed
+Squad Squad selection, touch facing, canceled orders, formations, camera and restore passed
+Standing AEGIS standing orders, floors, approval gates, late construction and save compatibility passed
+Support SOS choices, allied defense, guard recall, squad rendezvous and checkpoint orders passed
+Steward Continuous AEGIS expansion, mining, scouting, production, player overrides, rebuilding and saves passed
+Survey Full Auto survey passed / first minute: 3 caches, +7% terrain / missions: 3
+Switches AEGIS conditional presets, threat priority, recovery, overrides and checkpoints passed
+Terminal Terminal integration passed
+Tactics Adaptive flanks, saved assaults, siege, blackouts, production strikes, funded waves and outpost patrols passed
+Vision Vision integration passed
+Terms Trade, counters, demands, pact outcomes, trust, settlement and save checks passed
+Warnings AEGIS reserve, approval, defense, raid and exclusion warnings with live recovery passed
+WheelRescue 12 rescues from first sight, order strip, immediate cancel and 5-second wheel passed
+defend Pair test passed / defend / 1680 CR
+attack Pair test passed / attack / 2320 CR
+{"actual": "84 checks passed"}
+Autoplay Full auto priorities, takeover, saves, Ghost Trail, raids and victory passed
+{"actual": "Full auto priorities, takeover, saves, Ghost Trail, raids and victory passed"}

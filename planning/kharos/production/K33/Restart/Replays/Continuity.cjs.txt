@@ -1,0 +1,41 @@
+const {chromium}=require(process.env.PLAYWRIGHT_CORE),path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict')
+const out=path.join(__dirname,process.argv[2])
+fs.mkdirSync(out,{recursive:true})
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+  const viewport={width:1440,height:960}
+  const page=await b.newPage({viewport,recordVideo:{dir:out,size:viewport}})
+  const session=await page.context().newCDPSession(page)
+  const {windowId}=await session.send("Browser.getWindowForTarget")
+  await session.send("Browser.setWindowBounds",{windowId,bounds:{width:1440,height:1047}})
+  const errors=[]
+  page.on('pageerror',err=>errors.push(String(err)))
+  page.on('console',m=>{if(/ERROR|WARNING|Uncaught/.test(m.text())) errors.push(m.text())})
+  await page.goto('http://127.0.0.1:'+process.env.PORT+'/')
+  await page.waitForSelector('#status',{state:'hidden',timeout:30000})
+  const box=await page.evaluate(()=>[innerWidth,innerHeight])
+  assert.deepEqual(box,[1440,960])
+  const start=Date.now()
+  const wait=ms=>page.waitForTimeout(ms)
+  const key=k=>page.keyboard.press(k)
+  const note=label=>console.log(Date.now()-start,label)
+  const cmd=async(s,ms=670)=>{await page.keyboard.type(s,{delay:66});note(s);await key('Enter');await wait(ms)}
+  await wait(1400)
+  note('landfall');await page.mouse.click(1108,888);await page.mouse.move(600,415);await wait(3200)
+  await key('t');await wait(480);await cmd('new 1 173 confirm',1960);await cmd('status');await cmd('save',1150)
+  await cmd('new 1 951060807 confirm',315)
+  note('over covered Load and Escape')
+  await page.mouse.click(1370,40);await key('Escape');await wait(1650)
+  await cmd('status',1050);await cmd('load',1990);await cmd('status',950);await cmd('scan',960)
+  note('field');await key('Escape');await wait(2150)
+  note('wheel');await key('Backquote');await wait(520);await key('ArrowRight');await wait(810)
+  await key('Escape');await wait(1550)
+  const file=page.video()
+  await page.close()
+  await file.saveAs(path.join(out,'Take.webm'))
+  console.log(b.version(),errors)
+  assert.deepEqual(errors,[])
+ }finally{await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})
+

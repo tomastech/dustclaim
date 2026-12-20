@@ -1,0 +1,26 @@
+{
+  "id": "kharos-field",
+  "component": ".",
+  "trigger": "Verify Kharos IV wheel, placement, travel, extraction, pressure, camera, contact and remembered ground",
+  "steps": [
+    "Check the active scope against planning/kharos/production/K05.md. Use a disposable project and isolated storage for captures. After changing Kharos model geometry run godot --headless --path . --script res://.umpire/bake.gd -- --kharos, then repeat with --kharos --check. Confirm full mesh arrays, attachments and all four caches match.",
+    "Run python3 .umpire/game.py test KharosClock Expansion Terminal Rush Frontier Field Opening Planet Signals. Check five seconds at each selected speed, zero pause, focus cancellation and all nine 23 ms cutoff arrivals. Reject invalid cross-seed restores. Compare all rival pads after load.",
+    "Run python3 .umpire/game.py test KharosHistory History Impact Fire Vision Industry. Compare the 12 byte-exact rebuilds, priority at the 128 cap, and a partial cut on re-scout. With a fresh HOME and an empty absolute FIELD_SHOTS directory, run Godot 4.8 at 1200x750 with --fixed-fps 60 --audio-driver Dummy res://tests/KharosHistoryTest.tscn. Compare the five stages to planning/kharos/production/K09 at 100%.",
+    "Run python3 .umpire/game.py test FieldCommands CommandWheel FieldWheel WheelRescue KharosHUD KharosPlacement. Exercise direct commands, flick and Shift+backquote list, tap to pin and tap to purchase, interrupt and restore. Verify no payment for inspection and 12 loaded rescues.",
+    "Run python3 .umpire/game.py test Basin KharosTravel KharosLens KharosHaul KharosPlant KharosMine KharosDock. Use K15 and K22 matched views, verify actual returned cargo, changing crystal picks and zoom anchors.",
+    "Run python3 .umpire/game.py test RaidLane KharosPressure KharosBattery KharosStrike KharosRecovery Sentry Fire Impact Field Combat followed by python3 .umpire/game.py sentry. Reproduce the separate drill using tests/KharosPressureTest.tscn -- --play --line --fast with a fresh HOME, P to start. Do not mark the normal peaceful opening hostile.",
+    "With a fresh HOME and graphics, run Godot --fixed-fps 30 --disable-vsync --audio-driver Dummy res://tests/KharosStrikeTest.tscn -- --prime. Require no setup debris or light after immediate rig replacement and normal subsequent flashes. Check the maximum frame across the first two visible losses on a Kharos browser landing. The separate classic BattleBench starts without the covered landfall and cannot measure that preparation. Follow planning/kharos/production/K33/Restart/README.md for returning careers, Galaxy selection, cross-seed audio, emulated 320 px tap edges and reproducible traces.",
+    "Run python3 .umpire/game.py test KharosMix KharosPractice KharosLesson KharosPassage. Inspect the opening Practice control and pair 1× and 4×. Check no career writes, Skip, paused incoming warning, one shot and exact restoration. Repeat delivery after a build, outbound, mining, return and grace reload.",
+    "Run python3 .umpire/game.py test Tactics Conflict Combat Industry KharosHaul. On Kharos, verify both faction orders, an unseen plant, a flipped observer, East-only sight, loss of that sight and reload. Replay K31 OrganicQATest in isolation with the attacking IP passed to RaidPlan. An unknown site must not influence the launch.",
+    "For timed comparisons use the K01 Chrome recipe. Read the actual world seed on each status capture before attributing results. A generated campaign can start on a random seed despite the seed in a file name or JSON header. Allow covered terrain rebuilds to finish before Escape.",
+    "Record one continuous pass with isolated HOME, --fixed-fps 30 --disable-vsync --audio-driver Dummy --write-movie /absolute/fresh/path/Film.avi res://tests/KharosPassageTest.tscn -- --film. Add --fast for 4× Full Auto or --receipt to end the manual capture cleanly after the first delivery. Review full films through standings. Run separate timing checks on an idle Mac.",
+    "Verify the current preview with python3 .umpire/game.py preview. Run node .umpire/browser.mjs once each with --phone, --safe, --hitches and --hitches --1x. Check an ordinary landfall and a separately selected practice route. Keep real touch hardware and independent readers as separate evidence."
+  ],
+  "expected": "No paid work on refused placement. A repaired plant retains its ground history. The clock caps local choice at 0.20×. A tie counts, a late unload does not. No residual speed override on exit.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For simulation or export changes run all and large checks, then the applicable browser matrices and archive checks in .umpire/project.md."
+}

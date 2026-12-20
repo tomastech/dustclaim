@@ -1,0 +1,18 @@
+{
+  "id": "aegis-standing",
+  "component": ".",
+  "trigger": "Set AEGIS spending limits, guard quotas, excluded rivals or approval rules",
+  "route": "/",
+  "steps": [
+    "Run python3 .umpire/game.py import for new scripts. Run python3 .umpire/game.py test Standing Garrisons Restraint Plans Envoy Steward.",
+    "Check save recovery, reserve changes, delayed imports, guard arrivals, manual control, targeted recall and independent approvals.",
+    "Run node .umpire/browser.mjs against the current export. Inspect Standing, CompactStanding and Required captures for active rules and review controls."
+  ],
+  "expected": "The reserve survives spending checks, assigned guards stay local, exclusions recall only AI raids and approval holds only the chosen plan types.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For shared logic, saves or export changes run python3 .umpire/game.py all and python3 .umpire/game.py large. Rebuild the single Web preview and repeat the browser check in .umpire/project.md."
+}

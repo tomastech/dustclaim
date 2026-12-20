@@ -1,0 +1,5 @@
+320x800 CSS viewport, canvas and PNG confirmed at 1x. Build delta and after cancel [ 17395, 0 ]
+768x1024 CSS viewport, canvas and PNG confirmed at 1x. Build delta and after cancel [ 131604, 0 ]
+1440x960 CSS viewport, canvas and PNG confirmed at 1x. Build delta and after cancel [ 173345, 0 ]
+1920x1080 CSS viewport, canvas and PNG confirmed at 1x. Build delta and after cancel [ 233803, 0 ]
+Four native-size browser pairs passed with cancellation 159.0.8154.108

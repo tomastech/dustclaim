@@ -1,0 +1,115 @@
+extends "res://tests/SaveQATest.gd"
+
+func _ready() -> void:
+	set_process(false)
+	game.set_process(false)
+	game.parser.set_process(false)
+	AudioSynth.muted = true
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	ops.cargo_delivered.connect(_receipt)
+	if FileAccess.file_exists(GameState.SAVE_PATH):
+		push_error("Fresh profile required")
+		get_tree().quit(1)
+		return
+	for key: int in SEEDS:
+		for side: int in [0,1]:
+			_opening(key,side)
+			await get_tree().process_frame
+		_natural(key)
+		await get_tree().process_frame
+	print("ORGANIC END")
+	get_tree().quit()
+
+func _open_conflict() -> void:
+	game.hud.world.open()
+	game.hud.world._press("conflict")
+	game.hud.world._press("conflict")
+	assert(GameState.planets.open_conflict)
+
+func _opening(key: int, side: int) -> void:
+	_campaign(key,0)
+	_open_conflict()
+	var cell := GridBuilder.HQ + Vector2i((-1 if side == 0 else -4),4)
+	for code: String in ["Foundation","SilicaRefinery"]:
+		ops.blueprint(code)
+		assert(ops.reason(cell).is_empty())
+		ops.place(cell)
+	ops.grid.tick(20.0)
+	var site := ops.grid.at(cell)
+	for ip: String in [NetworkSim.EAST,NetworkSim.WEST]:
+		var origin: Vector2 = CombatUnitAI.BASES[ip]
+		var bot := ops.spawn("VanguardRover",game._nearest(origin + Vector2(6,5)), ip)
+		var survey := ops.industry.survey(ip)
+		var sight := RivalIndustry.covered(site.world_pos,survey.live)
+		var plan := RaidPlan.new(ops)
+		plan.order(bot,0)
+		print("PLANNER ", JSON.stringify([key,side,Commanders.index(ip),sight,plan.strength,site in plan._targets,bot.tactic,bot.objective.x,bot.objective.y,site.world_pos.x,site.world_pos.y]))
+
+func _natural(key: int) -> void:
+	_campaign(key,0)
+	_open_conflict()
+	var site := GridBuilder.HQ + Vector2i(-4,4)
+	for code: String in ["Foundation","SilicaRefinery"]:
+		ops.blueprint(code)
+		assert(ops.reason(site).is_empty())
+		ops.place(site)
+	var first := -1.0
+	var inbound := -1.0
+	var seen := -1.0
+	var unheard := -1.0
+	var orders := 0
+	var run := GameState.planets
+	var save := ""
+	var start := {}
+	var active := false
+	var covered := [-1.0,-1.0,-1.0]
+	var held := [0,0,0]
+	for tick: int in 3600:
+		phase_at = (tick+1)*0.25
+		game._process(0.25)
+		var worker := _find()
+		if inbound < 0:
+			for ip: String in [NetworkSim.EAST,NetworkSim.WEST]:
+				var slot := Commanders.index(ip)
+				var intel := ops.industry.survey(ip)
+				if RivalIndustry.covered(ops.grid.center(site),intel.live):
+					if covered[slot] < 0:
+						covered[slot] = phase_at
+					held[slot] += 1
+		if worker:
+			if worker.state == "IDLE" and worker.cargo == 0.0 and ops.hazard.warning <= 0.0 and ops.hazard.breach <= 0.0:
+				if ops.seek(worker, 0):
+					orders += 1
+			elif worker.state == "HARVESTING" and ops.hazard.danger(worker) and worker.cargo > 1:
+				ops.return_to_base(worker)
+		if first < 0 and run.delivered[0] > 0:
+			first = phase_at
+		for bot: UnitBase in ops.units:
+			if bot.state != "ATTACK" or bot.faction.is_empty() or bot.objective.distance_to(home) > 40.0:
+				continue
+			if inbound < 0:
+				inbound = phase_at
+				var survey := ops.industry.survey(bot.faction)
+				print("RAID ",JSON.stringify([key,phase_at,Commanders.index(bot.faction),bot.tactic,bot.objective.x,bot.objective.y,RivalIndustry.covered(bot.objective,survey.live),bot.pos.distance_to(home),covered,held]))
+			if ops.spotted(bot) and seen < 0:
+				seen = phase_at
+			if bot.engaging and bot.pos.distance_to(home) < 40:
+				active = true
+		if active and save == "":
+			save = GameState.save_game()
+			start = _record()
+			unheard = phase_at
+			if save.begins_with("Saved"):
+				break
+		if run.result:
+			break
+	if not save.begins_with("Saved"):
+		print("ORGANIC ",JSON.stringify([key,orders,inbound,seen,first,save,phase_at,run.result,run.delivered]))
+		return
+	var before := _play(40)
+	assert(GameState.load_game().begins_with("Loaded"))
+	_clear()
+	var middle := _record()
+	var control := _play(40)
+	print("ORGANIC ",JSON.stringify({"seed":key,"inbound":inbound,"sighted":seen,"fight":unheard,"first":first,"checkpoint":start,"middle":middle,"before":before,"after":control,"delta":_diff(before,control)}))

@@ -1,0 +1,25 @@
+Sentry Last sensor, silent fall recovery, incoming fire, grouping, live repairs, rover loss, Locate, breach, fog and retained commands passed
+Fire SkyCrane, rear guard, armor mix, fog and three weapon profiles passed at 1x and 4x
+Field Field integration passed
+Combat Combat integration, defended core and per-wave loss totals at both speeds passed
+Impact Crossfire, orbiting blast, kill audio, fog, immediate burst scars, air crashes, five ground wrecks, 720 terrain picks, mixed liveries, construction dust, mining, wheel travel, wear, repair and reduced motion passed
+KharosBattery Kharos battery passed / paired muzzle, moving air contact, impact and audio at both speeds
+KharosStrike Kharos contact passed / outgoing, incoming, air, unpaired, plant, three surfaces, fog, settling and retention
+KharosMine Kharos mine hold, reload, depletion and final delivery passed
+KharosClock Kharos focus, zero pause, exit, reset, local scope and 9 cutoff deliveries passed
+FieldWheel Field wheel, keyboard, touch, list, interrupts, guarded unload and placement recovery passed
+KharosMix Kharos mix passed / spatial cues, receipt, gates and bounded voices
+KharosHaul Kharos haul passed / warning tradeoff, order, pause, recovery, rival knowledge and six final receipts
+WheelRescue 12 rescues from first sight, order strip, immediate cancel and 5-second wheel passed
+KharosRecovery Kharos recovery passed. Live Locate, repair, escort, load, rebuild and final defence at both speeds.
+{"actual": "14 checks passed"}
+
+After extra boundary checks and music shutdown fix
+Sentry Last sensor, silent fall recovery, incoming fire, grouping, live repairs, rover loss, Locate, breach, fog and retained commands passed
+Fire SkyCrane, rear guard, armor mix, fog and three weapon profiles passed at 1x and 4x
+Field Field integration passed
+KharosMix Kharos mix passed / spatial cues, receipt, gates and bounded voices
+Impact Crossfire, orbiting blast, kill audio, fog, immediate burst scars, air crashes, five ground wrecks, 720 terrain picks, mixed liveries, construction dust, mining, wheel travel, wear, repair and reduced motion passed
+FieldWheel Field wheel, keyboard, touch, list, interrupts, guarded unload and placement recovery passed
+KharosHaul Kharos haul passed / warning tradeoff, order, pause, recovery, rival knowledge and six final receipts
+{"actual": "7 checks passed"}

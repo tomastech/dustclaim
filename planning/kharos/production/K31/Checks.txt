@@ -1,0 +1,6 @@
+Rush Gold rush finish order, exact ties, split deliveries, window cutoff and aged reload passed in all 3 modes at 1x and 4x
+Industry Rival construction, mining, evacuation, recovery and offline deliveries passed
+Conflict Rival teams, patrols, fog, conversion, funded expeditions, cargo, defense and outpost capture passed
+Economy Economy integration passed
+Frontier Firebird, deadlines, atlas targeting, 32 dead drops, four perks, rival recovery, 12,000 charts, 125 shuffled decks, legacy radio, eight-entry flight log, six seals, saves and fleet departure passed
+{"actual": "5 checks passed"}

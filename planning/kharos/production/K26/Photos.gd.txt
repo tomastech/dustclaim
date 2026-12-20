@@ -1,0 +1,62 @@
+extends "res://tests/KharosPressureTest.gd"
+
+
+func _frame(label: String) -> void:
+	game._process(0.0)
+	game.hud.queue_redraw()
+	for i: int in 2:
+		await RenderingServer.frame_post_draw
+	assert(get_viewport().get_texture().get_image().save_png("user://" + label + ".png") == OK)
+
+
+func _ready() -> void:
+	set_process(false)
+	game.set_process(false)
+	game.parser.set_process(false)
+	AudioSynth.muted = true
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	OrbitUI.motion = false
+	game.hud.touch = get_window().size.x < 900
+	game.hud.narrow_phone = get_window().size.x < 360
+	_prepare("VanguardRover", false, false)
+	worker.hp = 500
+	game.focus = home + Vector2(-60, -43)
+	game.zoom = 21
+	game.hud.folded = true
+	game._camera(0.0)
+	ops.select_unit(game.rover)
+	ops.menu = "build"
+	ops.speed = 4
+	for i: int in 500:
+		game._process(1.0 / 60.0)
+		_follow(game.simulation_delta)
+		if not game.hud.reports.is_empty():
+			await _frame("UnderFire")
+			break
+	ops.return_to_base(worker)
+	for i: int in 10:
+		game._process(1.0 / 60.0)
+		_follow(game.simulation_delta)
+	game.hud.locate_damage()
+	print("DRIFT ", game.focus.distance_to(worker.pos))
+	await _frame("Located")
+	ops.battle._damage_home(NetworkSim.EAST, intake, 960)
+	game.focus = home + Vector2(-60, -43)
+	game._camera(0)
+	game.hud.reports.clear()
+	ops.battle._damage_home(NetworkSim.EAST, intake, 100)
+	await _frame("Damage")
+	ops.battle._damage_home(NetworkSim.EAST, intake, 600)
+	await _frame("Lost")
+	var run := GameState.planets
+	run.deliver("", 3975)
+	run.deliver(NetworkSim.EAST, 4025)
+	run.remaining = 0
+	run.grace = 0.1
+	game._process(0.1)
+	await _frame("Final")
+	game.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().quit(0)

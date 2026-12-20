@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://ob23oxng5ujn"]
+
+[ext_resource type="Script" uid="uid://dskemel5t48wv" path="res://tests/CombatTest.gd" id="1_test"]
+[ext_resource type="PackedScene" uid="uid://caou4t55545d7" path="res://scenes/world/TacticalWorld.tscn" id="2_field"]
+
+[node name="CombatTest" type="Node" unique_id=507429567]
+script = ExtResource("1_test")
+
+[node name="TacticalWorld" parent="." unique_id=1437987412 instance=ExtResource("2_field")]

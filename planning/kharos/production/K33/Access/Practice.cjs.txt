@@ -1,0 +1,21 @@
+const fs=require("fs"),{chromium}=require(process.cwd()+'/.umpire/node_modules/playwright-core'),dir=process.argv[3],link="http://127.0.0.1:"+process.argv[2]+"/";
+(async()=>{ const browser=await chromium.launch({channel:'chrome',args:["--enable-unsafe-swiftshader"]});try{
+for(const phone of [false,true]){
+const page=await browser.newPage(phone?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}:{viewport:{width:1200,height:750}})
+page.on("pageerror",err=>console.log("ERROR",err.message));page.on("console",m=>{if(/ERROR|Godot Engine|Renderer|WebGL/.test(m.text()))console.log(m.text().slice(0,200))});
+await page.goto(link);await page.waitForSelector("#status",{state:"hidden",timeout:30000});await page.waitForTimeout(1000)
+const snap=async n=>{await page.waitForTimeout(350);await page.screenshot({path:dir+"/"+(phone?"phone":"desk")+n+".png",scale:"css"})};
+const key=async k=>{await page.keyboard.press(k);await page.waitForTimeout(100)};
+const tap=async(x,y)=>phone?page.touchscreen.tap(x,y):page.mouse.click(x,y)
+await snap("Title")
+await tap(...(phone?[93,173]:[127,276]));await page.waitForTimeout(3300)
+await snap("Live")
+if(!phone) {
+await page.mouse.move(405,350);
+await key("Backquote");await snap("Pick");await key("Escape");await snap("Cue");await key("F2");await snap("Cost");await key("F3");await snap("Skip");
+}else{
+await tap(355,691);await snap("Pick")
+}
+await page.close()
+}
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)})

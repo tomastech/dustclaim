@@ -1,0 +1,4 @@
+About to check normal
+{"seconds":22.442666666666668,"missingMs":5,"longTasksMs":[]}
+About to check fast
+{"seconds":22.912,"missingMs":5,"longTasksMs":[]}

@@ -1,0 +1,7 @@
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (1200, 750)
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (1440, 960)
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (320, 800)
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (390, 844)
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (450, 760)
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (750, 370)
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (768, 1024)

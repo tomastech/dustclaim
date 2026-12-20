@@ -1,0 +1,18 @@
+{
+  "id": "aegis-signals",
+  "component": ".",
+  "trigger": "Verify AEGIS signal orders, rival intelligence, raid timing, automatic response or Full Auto stuck at Sundial",
+  "route": "/",
+  "steps": [
+    "Run python3 .umpire/game.py test Opening SignalPilot CyberOrders RivalSignals Signals Defense Espionage Tactics Autoplay. Use the existing isolated test homes.",
+    "Run python3 .umpire/game.py web and python3 .umpire/game.py preview. Run node .umpire/browser.mjs --pilot with UMPIRE_E2E_OUTPUT_DIR set to an empty local folder.",
+    "Inspect PausedAtSundial, CyberOrders, AutoRunning, InterceptApproval, CompactApproval, Debrief and PastSundial. Check that Full Auto resumes the field clock, East remains excluded, and Watch and approval work independently."
+  ],
+  "expected": "The countdown advances through Sundial. Fresh intel affects target choice. Raid support requires approaching raiders. Exclusions, reserve and ceasefires govern action. Bot operations respect sight and recovery.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For simulation, save or UI changes run python3 .umpire/game.py all and python3 .umpire/game.py large. Run both other Chrome paths and verify the archive as described in .umpire/project.md."
+}

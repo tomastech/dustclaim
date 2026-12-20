@@ -1,0 +1,78 @@
+extends "res://tests/MatrixQATest.gd"
+
+func _ready() -> void:
+	set_process(false)
+	game.set_process(false)
+	game.parser.set_process(false)
+	AudioSynth.muted = true
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	ops.cargo_delivered.connect(_credit)
+	for key: int in SEEDS:
+		for shelf: bool in [false,true]:
+			if _checkpoint(key,shelf):
+				for action: String in ["Hold","Unload","Escort"]:
+					_branch(key,shelf,action)
+					await get_tree().process_frame
+			await get_tree().process_frame
+	print("BRANCH END")
+	get_tree().quit()
+
+func _checkpoint(key: int, shelf: bool) -> bool:
+	assert(GameState.start_game("Kinetix Corp", key, 192, 2, 1, true, Commanders.Mode.FREE, [], [], true, 0))
+	home = KharosTerrain.HOME
+	game.follow = false
+	game.edge_pan = Vector2.ZERO
+	ops.advisor.set_paused(true)
+	ops.advisor.plans.drop("build")
+	ops.opening.reset({}, false)
+	ops.speed = 1
+	ops.paused = false
+	ops.vision.refresh()
+	seam = 4 if shelf else 0
+	pad = GridBuilder.HQ + Vector2i(-4 if shelf else -1, 4)
+	_plant()
+	worker.pos = game._nearest(ops.vein(seam) + ops.vein(seam).direction_to(worker.pos) * 4.0)
+	worker.align()
+	worker.cargo = ops.extract_ore(seam, 100.0)
+	worker.hp = 90.0
+	ops.select_unit(worker)
+	ops.hold()
+	game.rover.pos = game._nearest(home + (Vector2(-11, -15) if shelf else Vector2(12, -5)))
+	game.rover.align()
+	GameState.rover = game.rover.pos
+	worker.mine = seam
+	ops.vision.refresh()
+	ops._contacts()
+	var message := GameState.save_game()
+	print("FILE ", [key,shelf,message])
+	return message.begins_with("Saved")
+
+func _branch(key: int, shelf: bool, action: String) -> void:
+	assert(GameState.load_game().begins_with("Loaded"))
+	for who: UnitBase in ops.units:
+		if who.code == "CrawlerHarvester" and who.faction.is_empty():
+			worker = who
+	assert(worker.holding and worker.hp == 90 and worker.cargo == 100)
+	_reset()
+	response = action
+	ops.spawn("KestrelScout", game._nearest(home + (Vector2(5, -44) if shelf else Vector2(21, 32))))
+	_engage(shelf)
+	var sight := -1.0
+	var last := -1.0
+	var hp := game.rover.hp
+	var where := worker.pos
+	for tick: int in 2700:
+		at = (tick + 1) / 60.0
+		game._process(1.0 / 60.0)
+		if not warned and ops.spotted(raider):
+			sight = at
+		if warned and not acted and action == "Escort":
+			_respond()
+			acted = true
+		_watch()
+		if not abort.is_empty() and last < 0:
+			last = at
+		if last > 0 and raider.pos.distance_to(refuge) < 1 and (worker.hp <= 0 or delivered > 0 and GameState.raw_silica == 0):
+			break
+	print("BRANCH ",JSON.stringify({"seed":key,"route":seam,"response":action,"sight":sight,"breakoff":last,"reason":abort,"receipt":delivered,"total":paid,"escort_damage":hp-game.rover.hp,"cargo_hp":worker.hp,"wallet":_wallet(),"at":at,"x":where.x,"z":where.y}))

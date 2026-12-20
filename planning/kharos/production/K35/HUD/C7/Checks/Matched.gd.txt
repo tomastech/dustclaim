@@ -1,0 +1,80 @@
+extends Node
+
+@onready var game: RelayField = $TacticalWorld
+@onready var ops: FieldOperations = game.ops
+@onready var hud: FieldHUD = game.hud
+var capture := "--capture" in OS.get_cmdline_user_args()
+
+
+func _shot(label: String) -> void:
+	if not capture:
+		return
+	hud.touch = true
+	game._camera(0)
+	ops.renderer.sync(ops.units, game.camera, hud.size, 0)
+	hud.queue_redraw()
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	assert(image.save_png("user://" + label + ".png") == OK)
+	assert(hud.wheel_rect().size.x * get_window().size.x / hud.size.x >= 47.99)
+	assert(not hud.tray.intersects(game.minimap))
+	if game.marker.has_area() and hud.chart_key.has_area():
+		assert(not game.marker.grow_side(SIDE_BOTTOM, 11).intersects(hud.chart_key.grow(3)))
+	if hud.army.visible:
+		for icon: BaseButton in hud.portraits:
+			if icon.visible:
+				assert(not hud.army.get_rect().intersects(icon.get_rect()))
+				assert(not hud.wheel_rect().intersects(icon.get_rect()))
+	if hud.damage_key.visible:
+		assert(not hud.damage_key.get_rect().intersects(hud.tray))
+		assert(not hud.next_alert.visible or not hud.damage_key.get_rect().intersects(hud.next_alert.get_rect()))
+		assert(hud.covers(hud.damage_key.get_rect().get_center()))
+
+
+func _ready() -> void:
+	game.set_process(false)
+	game.parser.set_process(false)
+	AudioSynth.muted = true
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	OrbitUI.motion = false
+	assert(GameState.start_game("Kinetix Corp", 173, 192, 2, 1, true, 0, [], [], true, 0))
+	GameState.planets.open_conflict = true
+	hud.touch = get_window().size.x < 1000
+	hud.narrow_phone = get_window().size.x < 360
+	game.follow = false
+	game.focus = CombatUnitAI.HOME + Vector2(-6, 1)
+	game._camera(0)
+	game.notice_seconds = 0
+	ops.select_group([])
+	ops.vision.refresh()
+	ops._contacts()
+	await _shot("Idle")
+	var plan: Dictionary = ops.advisor.plans.pending.build.duplicate()
+	var center := ops.grid.center(plan.cell)
+	var obstruction := Rect2(game.screen(center) - Vector2.ONE * 16, Vector2.ONE * 32)
+	hud.tags.append(obstruction)
+	assert(not hud.plans._pad(center, FieldHUD.GOLD, true))
+	hud.tags.pop_back()
+	assert(ops.advisor.plans.pending.build == plan)
+	if capture:
+		var origin := game.focus
+		var span := game.zoom
+		var angle := game.yaw
+		game.focus = Vector2(41, 42)
+		game.zoom = 52
+		game.yaw = 0.37 + PI
+		await _shot("Marker")
+		assert(game.marker.has_area())
+		game.focus = origin
+		game.zoom = span
+		game.yaw = angle
+		game._camera(0)
+	ops.select_unit(game.rover)
+	ops.speed = 4
+	GameState.planets.deliver("", 100)
+	game.rover.cooldown = 1.1
+	await _shot("Selection")
+
+	print("HUD passed")
+	get_tree().quit(0)

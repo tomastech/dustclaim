@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bj2trb5u8rx67"]
+
+[ext_resource type="Script" uid="uid://crp6ouv24mftu" path="res://relay/Server.gd" id="1_server"]
+
+[node name="Server" type="Node" unique_id=1514368279]
+script = ExtResource("1_server")

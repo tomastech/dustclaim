@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUSTCLAIM · Field recognition</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:2rem auto;padding:0 20px;background:#101419;color:#f6ead1;font:18px/1.45 system-ui,sans-serif}
+header,footer{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+strong{font:600 16px ui-monospace,monospace;letter-spacing:2px;color:#edc580}
+figure{margin:1rem 0;display:grid;place-items:center;min-height:500px;background:#191e22;border-block:1px solid #554633}
+img{max-width:100%}button,select{font:inherit;padding:.45em .9em;border-radius:4px;color:#111;background:#f3cd86;border:0}
+button:focus-visible,select:focus-visible{outline:3px solid #7ae9d4;outline-offset:3px}
+button:disabled,select:disabled{background:#aaa497}#prompt{min-height:1.6em}
+</style>
+<header><strong>DUSTCLAIM &nbsp; / &nbsp; FIELD RECOGNITION</strong>
+<label>Reader <select id="reader"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></header>
+<p>Keep this area in view. Read the question first. Each picture appears for two seconds.</p>
+<p id="prompt"></p>
+<figure><img id="shot" alt="Field sample" hidden></figure>
+<footer><span id="status" role="status">Ready</span><button id="show">Question 01</button></footer>
+<script>
+const orders=[["R04","R03","R21","R27","R16","R31","R29","R19","R12","R23","R06","R07","R14","R20","R28","R10","R18","R13","R22","R34","R15","R01","R26","R09","R25","R05","R11","R32","R02","R24","R08","R17","R33","R30"],
+["R09","R02","R18","R27","R34","R30","R14","R15","R06","R32","R17","R13","R33","R01","R04","R05","R11","R03","R08","R22","R28","R19","R24","R07","R16","R31","R29","R26","R20","R21","R25","R23","R12","R10"],
+["R22","R14","R23","R12","R16","R03","R30","R17","R25","R29","R32","R05","R15","R01","R19","R33","R10","R11","R26","R04","R09","R21","R28","R24","R20","R27","R02","R06","R07","R18","R31","R13","R08","R34"],
+["R26","R13","R18","R11","R25","R01","R19","R27","R20","R09","R03","R29","R04","R17","R10","R32","R24","R16","R23","R07","R21","R06","R34","R22","R05","R12","R28","R31","R30","R14","R33","R08","R02","R15"],
+["R19","R29","R23","R31","R04","R21","R06","R34","R20","R28","R24","R30","R22","R17","R05","R07","R01","R26","R03","R02","R27","R15","R18","R12","R10","R09","R32","R14","R33","R08","R11","R25","R13","R16"]];
+const prompts=[
+  "Name the landmark and place headquarters relative to it.",
+  "What is going up? Which side of the main base is it on?",
+  "What is the selected machine doing? Which way is its tool facing?",
+  "What is the selected machine doing? Where is it going?",
+  "What is the selected machine carrying? Has this load transferred?",
+  "Which side lands the concentrated volley? What takes it? Who fires back?",
+  "Where was ground built on, where was it cut, and where did something fall?",
+  "Which building shows wear, if any?",
+  "Trace the route home. How far is it? What is under the wheels?"
+];
+const questions=[2,8,0,3,2,7,1,2,7,5,4,8,1,2,1,5,6,6,5,4,8,5,3,6,0,6,7,1,8,7,4,0,4,0];
+const el=id=>document.getElementById(id);
+let index=0, ready=false;
+el('show').onclick=async()=>{
+  const deck=orders[el('reader').selectedIndex], card=deck[index];
+  const shot=el('shot'), button=el('show');
+  if(!card||button.disabled) return;
+  if(!ready){
+    el('reader').disabled=ready=true;
+    el('prompt').textContent=prompts[questions[Number(card.slice(1))-1]];
+    el('status').textContent=card+' · '+(index+1)+' / '+deck.length;
+    button.textContent='Show picture';
+    return;
+  }
+  button.disabled=true;
+  shot.src='cards/'+card+'.png';
+  try{await shot.decode()}catch{
+    el('status').textContent='Could not load '+card+'. Keep the cards folder beside this page.';
+    button.disabled=false;
+    return;
+  }
+  shot.hidden=false;
+  window.setTimeout(()=>{
+    shot.hidden=true;
+    ready=false;
+    index++;
+    button.disabled=index===deck.length;
+    button.textContent=button.disabled?'Complete':'Question '+String(index+1).padStart(2,'0');
+    if(!button.disabled) button.focus({preventScroll:true});
+  },2000);
+};
+</script></html>

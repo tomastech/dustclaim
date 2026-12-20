@@ -1,0 +1,10 @@
+KharosBattery Kharos battery passed / paired muzzle, moving air contact, impact and audio at both speeds
+Sentry Last sensor, silent fall recovery, incoming fire, grouping, live repairs, rover loss, Locate, breach, fog and retained commands passed
+Fire SkyCrane, rear guard, armor mix, fog and three weapon profiles passed at 1x and 4x
+Field Field integration passed
+Impact Crossfire, orbiting blast, kill audio, fog, immediate burst scars, air crashes, five ground wrecks, 720 terrain picks, mixed liveries, construction dust, mining, wheel travel, wear, repair and reduced motion passed
+Combat Combat integration, defended core and per-wave loss totals at both speeds passed
+KharosHistory Kharos site commits, repair, restored layers, brief sight, hidden work and capped flood passed
+KharosMine Kharos mine hold, reload, depletion and final delivery passed
+{"actual": "8 checks passed"}
+{"actual": "SENTRY Build, tap, comma, breach and retained commands passed"}

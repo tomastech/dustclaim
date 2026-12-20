@@ -1,0 +1,85 @@
+class_name KharosPassageTest
+extends Node
+
+@onready var game: RelayField = $TacticalWorld
+@onready var ops: FieldOperations = game.ops
+
+var mode: String
+var receipts: int
+var ore: int
+var elapsed: float
+
+
+func _receipt(slip: Dictionary) -> void:
+	receipts += 1
+	ore += slip.delivered
+	if receipts == 1:
+		print("FIRST ", [mode, elapsed, slip.raw, slip.share, GameState.credits, GameState.raw_silica])
+
+
+
+
+func _ready() -> void:
+	get_tree().quit(1)
+	AudioSynth.muted = true
+	game.set_process(false)
+	ops.cargo_delivered.connect(_receipt)
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var key: int = int(args[0])
+	var min_load: float = float(args[1])
+	var rate: int = int(args[2])
+	mode = "auto"
+	GameState.planets = PlanetRun.new()
+	game.open_setup()
+	game.setup.seed_value = key
+	game.setup.campaign = true
+	game.setup.destination = 0
+	game.setup.faction = 0
+	game.setup.rules = [1,2,1]
+	game.setup.start.pressed.emit()
+	game.parser.set_process(false)
+	var run: PlanetRun = GameState.planets
+	assert(run.protected and run.limit == 8100 and FieldOperations.kharos() and not GameState.practice)
+	assert(run.number == 1 and run.rank == 1 and GameState.credits == 2000)
+	ops.advisor.set_autoplay(true)
+	ops.speed = rate
+	var frequency: int = 4
+	var duration: float = 1.0 / frequency
+	var loss: float = -1.0
+	var replaced: float = -1.0
+	var receipt: float = -1.0
+	var recruited: float = -1.0
+	var action: String = ""
+	var old_money: int
+	print("START ", [key,min_load,rate, GameState.credits, ops.opening.queue])
+	for step: int in (1800 * frequency):
+		old_money = GameState.credits
+		game.edge_pan = Vector2.ZERO
+		game.parser._process(duration)
+		game._process(duration)
+		elapsed += game.simulation_delta
+		if action != ops.opening.next_action and receipt < 0:
+			action = ops.opening.next_action
+			print("ACTION ",[elapsed,action,old_money,GameState.credits,ops.opening.queue])
+		if loss > 0 and recruited < 0 and not ops.orders.is_empty() and ops.orders[0].code == "CrawlerHarvester":
+			recruited = elapsed
+			print("ORDER ", [elapsed,old_money,GameState.credits,ops.orders[0],GameState.power_mw])
+		for worker: UnitBase in ops.units:
+			if not worker.faction.is_empty() or worker.code != "CrawlerHarvester":
+				continue
+			if loss < 0 and worker.state == "HARVESTING" and worker.cargo >= min_load:
+				loss = elapsed
+				assert(receipts == 0)
+				print("LOSS ", [elapsed, worker.cargo, worker.mine,GameState.credits,GameState.power_mw,ops.opening.queue,ops.orders])
+				ops.destroy(worker,"Staged crawler loss")
+				break
+			if loss > 0 and replaced < 0:
+				replaced = elapsed
+				print("WORKER ", [elapsed,worker.cargo, worker.mine,worker.state,GameState.credits,GameState.power_mw])
+		if receipts > 0 and receipt < 0:
+			receipt = elapsed
+			print("RECEIPT ",[receipt,receipts,ore,GameState.credits,run.delivered])
+		if receipts >= 2 or run.result:
+			break
+	print("RESULT ", [key,min_load,rate,loss,recruited,replaced,receipt,elapsed,receipts,ore,GameState.credits,run.result,ops.opening.next_action])
+	get_tree().quit(0)

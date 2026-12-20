@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>$GODOT_PROJECT_NAME</title>
+<meta name="description" content="Command a desert mining colony in DUSTCLAIM. Scout the frontier, protect your crawlers and outmaneuver rival commanders in a 3D real-time strategy game.">
+$GODOT_HEAD_INCLUDE
+<style>
+body, #status {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+           env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+body { margin: 0; background: #100d0b; overflow: hidden; color: #ffe4bb; }
+#canvas { display: block; outline: none; touch-action: none; width: 100%; height: 100%; }
+#status {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 49%, #47332c 0, #211d22 34%, #0d111b 72%, #080b11);
+  font: 13px ui-monospace, monospace;
+}
+#status::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(1px 1px at 11% 18%, #aac7f2, transparent), radial-gradient(1px 1px at 71% 21%, #ffdb9a, transparent), radial-gradient(1px 1px at 33% 83%, #fff8df, transparent);
+  background-size: 193px 137px, 161px 141px, 113px 127px;
+  opacity: .7;
+  animation: drift 36s linear infinite;
+}
+section { width: min(78vw, 460px); text-align: center; position: relative; }
+svg { width: min(60vw, 31vh, 240px); overflow: visible; }
+.orbit { transform-origin: center; animation: sweep 15s linear infinite; }
+@keyframes sweep { to { transform: rotate(360deg); } }
+@keyframes drift { to { background-position: 193px 137px, 161px 141px, 113px 127px; } }
+.bearing { transform-origin: center; animation: sweep 23s linear infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .orbit, .bearing, #status::before { animation: none; } }
+h1 { margin: 12px 0 28px; font: 600 clamp(21px,7vw,50px)/1.2 system-ui,sans-serif; letter-spacing: .19em; text-indent: .19em; }
+progress { display: block; width: 100%; height: 3px; border: 0; background: #553923; accent-color: #efb764; }
+progress::-webkit-progress-bar { background: #553923; }
+progress::-webkit-progress-value { background: #ffc775; box-shadow: 0 0 14px #ff9838; }
+progress::-moz-progress-bar { background: #ffc775; }
+p { display: flex; justify-content: space-between; color: #e4c59c; }
+#failure { line-height: 1.6; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="$GODOT_PROJECT_NAME">Your browser needs canvas support.</canvas>
+<main id="status">
+  <section>
+    <svg viewBox="0 0 200 200" stroke="#efb764" fill="none" aria-hidden="true">
+      <g class="bearing"><circle cx="100" cy="100" r="96" opacity=".65" stroke-dasharray="1 6"/><circle cx="100" cy="100" r="99" stroke-width="2" stroke-dasharray="24 183.35"/></g>
+      <circle cx="100" cy="100" r="79" opacity=".35"/>
+      <g class="orbit"><path d="M12 100a88 88 0 0 1 176 0" opacity=".6"/><path d="m188 94 6 6-6 6-6-6Z" fill="#ffe1a0"/></g>
+      <image x="36" y="36" width="128" height="128" href="index.icon.png"/>
+    </svg>
+    <h1>$GODOT_PROJECT_NAME</h1>
+    <noscript>Enable JavaScript to play.</noscript>
+    <div id="download">
+      <progress aria-label="Download progress"></progress>
+      <p><span id="phase">Loading terrain</span><span id="percent"></span></p>
+    </div>
+    <div role="alert" id="failure"></div>
+  </section>
+</main>
+<script src="$GODOT_URL"></script>
+<script>
+const canvas = document.querySelector("#canvas");
+canvas.touchCancels = 0;
+canvas.addEventListener("touchcancel", () => canvas.touchCancels++, { capture: true });
+function fitCanvas() {
+  const box = canvas.getBoundingClientRect();
+  const width = Math.round(box.width * devicePixelRatio);
+  const height = Math.round(box.height * devicePixelRatio);
+  if (!width || !height) return;
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+}
+fitCanvas();
+new ResizeObserver(fitCanvas).observe(canvas);
+window.addEventListener("resize", fitCanvas);
+const bar = document.querySelector("progress");
+function onProgress(received, total) {
+  if (!total || !bar.isConnected) return;
+  bar.max = total;
+  bar.value = received;
+  document.querySelector("#percent").textContent = Math.floor(bar.position * 100) + "%";
+  if (bar.position === 1) document.querySelector("#phase").textContent = "Preparing landing";
+}
+async function launch() {
+  if (typeof Engine === "undefined") throw new Error("Game engine unavailable. Check your connection and reload.");
+  const missing = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
+  if (missing.length) throw new Error("Your browser needs " + missing.join(", "));
+  const game = new Engine($GODOT_CONFIG);
+  await game.startGame({onProgress});
+  document.querySelector("#status").remove();
+}
+launch().catch(error => {
+  document.querySelector("#download").hidden = true;
+  document.querySelector("#failure").textContent = String(error);
+});
+</script>
+</body>
+</html>

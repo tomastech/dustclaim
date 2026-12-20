@@ -1,0 +1,9 @@
+import threading, subprocess
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from functools import partial
+with ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory="build/web")) as svc:
+  threading.Thread(target=svc.serve_forever,daemon=True).start()
+  result=subprocess.run(["node",".umpire/focus.mjs",str(svc.server_port)],timeout=70)
+  svc.shutdown()
+  raise SystemExit(result.returncode)
+

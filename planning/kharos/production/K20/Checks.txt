@@ -1,0 +1,16 @@
+Industry Rival construction, mining, evacuation, recovery and offline deliveries passed
+History Five staged structures, per-site damage, repairs, turret commissioning, breach warning and recovery, depletion, 1×/4× haul tracks, capped wreck relief, hidden ore dispatch, dry return, rescout, checkpoint recovery and Titan surface history passed
+Field Field integration passed
+Economy Economy integration passed
+Opening Assisted opening, saved plans, pause, reordering, overrides, redeployment and legacy settings passed
+KharosPlacement Kharos placement passed. Four starts, 1100 CR construction, 180 CR repair, 720 CR left. Rise 1.05619539851273
+KharosHUD Kharos HUD passed. Grouping, cycling, return to preview and no spend at (64, 64)
+KharosHistory Kharos site commits, repair, restored layers, brief sight, hidden work and capped flood passed
+FieldCommands Compass parity, stale actions, ownership, fog, payment, previews and planet boundary passed
+Sentry Last sensor, silent fall recovery, incoming fire, grouping, live repairs, rover loss, Locate, breach, fog and retained commands passed
+Match Setup, generated layouts, active factions, difficulty, pinch anchor, twist, lift order, focus, resize, cross-size loading and rollback passed
+Outpost Outposts, takeover, recapture, contested holds, fog, rallies and save restoration passed
+Arsenal Command bar, cooldowns, paid queue, rank gates, specialists, mesh budgets, combat, reload and Full Auto passed
+Squad Squad selection, touch facing, canceled orders, formations, camera and restore passed
+Galaxy Galaxy selection, legacy terrain, level rewards, six ore markets, travel and replay protection passed
+{"actual": "15 checks passed"}

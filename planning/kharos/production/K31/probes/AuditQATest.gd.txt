@@ -1,0 +1,172 @@
+extends "res://tests/KharosHaulTest.gd"
+
+var receipts := 0
+
+func _ready() -> void:
+	set_process(false)
+	game.set_process(false)
+	game.parser.set_process(false)
+	AudioSynth.muted = true
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	ops.cargo_delivered.connect(_note)
+	for key: int in SEEDS:
+		for shelf: bool in [true,false]:
+			_route_check(key,shelf,0)
+			_route_check(key,shelf,20)
+			await get_tree().process_frame
+			_sealed(key,shelf)
+			await get_tree().process_frame
+		_industry(key)
+		await get_tree().process_frame
+		_fix(key)
+		await get_tree().process_frame
+	print("AUDIT END")
+	get_tree().quit()
+
+func _note(row: Dictionary) -> void:
+	receipts += 1
+	assert(row.delivered == row.raw and row.raw > 0)
+
+func _route_check(key: int, shelf: bool, cargo: int) -> void:
+	_land(key,shelf)
+	_survey()
+	_plant()
+	receipts = 0
+	ops.select_unit(worker)
+	assert(ops.seek(worker,seam))
+	var arrival := -1.0
+	for tick: int in 1200:
+		game._process(0.05)
+		if worker.state == "HARVESTING" and worker.cargo >= cargo:
+			arrival = (tick+1) * 0.05
+			break
+	assert(arrival > 0)
+	ops.hazard.heat = 99.99
+	var early_return := -1.0
+	for tick: int in 1100:
+		game._process(0.05)
+		if ops.hazard.danger(worker) and worker.cargo > 0 and early_return < 0:
+			early_return = arrival + (tick+1) * 0.05
+			assert(ops.return_to_base(worker))
+		if receipts > 0 or worker.hp <= 0:
+			break
+	var run := GameState.planets
+	print("HEAT ",JSON.stringify([key, seam, cargo, arrival, early_return, worker.hp, receipts, run.delivered, GameState.credits,GameState.raw_silica]))
+
+func _sealed(key: int, shelf: bool) -> void:
+	_land(key,shelf)
+	_survey()
+	_plant()
+	receipts = 0
+	ops.select_unit(worker)
+	var plant := ops.grid.at(pad)
+	var previous := GameState.credits
+	_seal(ops.vein(seam),8)
+	ops.squad.armed = "HARVEST"
+	ops.map_order(ops.vein(seam),game.screen(ops.vein(seam)),false)
+	var error := game.notice
+	assert("No route" in error and worker.cargo == 0.0)
+	ops.cancel()
+	game._rebuild_grid()
+	worker.pos = game._nearest(plant.world_pos + Vector2(16, 5))
+	worker.align()
+	worker.mine = seam
+	worker.cargo = ops.extract_ore(seam,72)
+	_seal(plant.world_pos,9)
+	var rejected := not ops.return_to_base(worker)
+	for tick: int in 60:
+		game._process(0.05)
+	var held := worker.cargo
+	assert(held == 72 and receipts == 0 and previous == GameState.credits)
+	game._rebuild_grid()
+	assert(ops.return_to_base(worker))
+	for tick: int in 600:
+		game._process(0.05)
+		if worker.state == "UNLOADING" and worker.timer <= 0.25:
+			ops.select_unit(worker)
+			ops.hold()
+			break
+	var late := worker.cargo
+	for tick: int in 60:
+		game._process(0.05)
+	assert(worker.holding and worker.cargo == 72 and receipts == 0)
+	assert(ops.return_to_base(worker))
+	for tick: int in 200:
+		game._process(0.05)
+	assert(GameState.planets.delivered[0] == 72 and receipts == 1 and GameState.credits == previous + 216)
+	print("SEALED ",JSON.stringify([key,seam,error,rejected,held,late,receipts,GameState.credits-previous]))
+
+func _industry(key: int) -> void:
+	_land(key,false)
+	_plant()
+	for tick: int in 310:
+		game._process(0.05)
+	for ip: String in [NetworkSim.EAST,NetworkSim.WEST]:
+		var bot := ops.industry._worker(ip)
+		assert(bot)
+		var plant: Vector2 = ops.industry._site(ip,"SilicaRefinery").pos
+		var plan := ops.advisor._harvest_plan(bot.pos,plant,-1,bot)
+		var same := true
+		var survey := ops.industry.survey(ip)
+		var hidden := 0
+		for i: int in ops.patches.size():
+			if RivalIndustry.covered(ops.vein(i),survey.live):
+				continue
+			var old := ops.patches[i]
+			ops.patches[i] = 0
+			same = same and plan == ops.advisor._harvest_plan(bot.pos,plant,-1,bot)
+			ops.patches[i] = old
+			hidden += 1
+		assert(same)
+		print("FOG ",JSON.stringify([key,Commanders.index(ip),plan.get("mine",-1),hidden,same]))
+	var run := GameState.planets
+	var one: Array = []
+	for ip: String in [NetworkSim.EAST,NetworkSim.WEST]:
+		var slot := Commanders.index(ip)
+		var total := run.delivered[slot]
+		var funds: int = ops.battle.rivals[ip].credits
+		var debt: int = ops.industry._accounts[ip].owed
+		var stock := run.remaining
+		var load_size := ops.extract_ore(12,48)
+		ops.industry._deliver(ip,load_size)
+		var delta: int = ops.battle.rivals[ip].credits - funds
+		assert(stock - run.remaining == 48.0)
+		assert(delta == mini(4000 - funds, maxi(0, 144 - debt)))
+		assert(run.delivered[slot] == total + 48)
+		one.append([slot,total,run.delivered[slot],funds,delta,debt,ops.industry._accounts[ip].owed])
+	var plant := ops.grid.at(pad)
+	worker.pos = game._nearest(plant.world_pos + Vector2.UP * 6.0)
+	worker.align()
+	worker.cargo = ops.extract_ore(0,100)
+	var cr := GameState.credits
+	var delivered := run.delivered[0]
+	assert(ops.return_to_base(worker))
+	receipts = 0
+	for i: int in 140:
+		HarvesterAI.tick(ops,worker,0.05)
+		ops._industry(0.05)
+	assert(GameState.credits == cr + 300 and run.delivered[0] == delivered + 100 and receipts == 1 and worker.cargo == 0.0 and GameState.raw_silica == 0)
+	one.append([0,delivered,run.delivered[0],cr,GameState.credits - cr,0,0])
+	print("CREDITS ",JSON.stringify([key,one]))
+
+func _fix(key: int) -> void:
+	assert(GameState.start_game("Kinetix Corp", key, 192, 2,1,true,0,[],[],true,0))
+	ops.advisor.set_paused(true)
+	ops.opening.reset({},false)
+	pad = GridBuilder.HQ + Vector2i(-4,4)
+	_plant()
+	var site := ops.grid.at(pad)
+	ops.grid.damage(site,911)
+	var bill := ops.grid.repair_cost(site)
+	var original := GameState.credits
+	assert(GameState.save_game().begins_with("Saved"))
+	assert(GameState.load_game().begins_with("Loaded"))
+	site = ops.grid.at(pad)
+	assert(ops.grid.repair_cost(site) == bill and ops.grid.repair(site))
+	assert(not ops.grid.repair(site))
+	assert(GameState.save_game().begins_with("Saved"))
+	assert(GameState.load_game().begins_with("Loaded"))
+	site = ops.grid.at(pad)
+	assert(not ops.grid.repair(site) and site.hp == site.max_hp and GameState.credits == original - bill)
+	print("FIX ",[key,bill,original,GameState.credits,site.hp])

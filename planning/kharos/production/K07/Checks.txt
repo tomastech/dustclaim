@@ -1,0 +1,9 @@
+CommandWheel Ring, list, keyboard, touch-sized targets, cancellation and lost selection passed
+FieldCommands Compass parity, stale actions, ownership, fog, payment, previews and planet boundary passed
+Match Setup, generated layouts, active factions, difficulty, pinch anchor, twist, lift order, focus, resize, cross-size loading and rollback passed
+Galaxy Galaxy selection, legacy terrain, level rewards, six ore markets, travel and replay protection passed
+Squad Squad selection, touch facing, canceled orders, formations, camera and restore passed
+Field Field integration passed
+Opening Assisted opening, saved plans, pause, reordering, overrides, redeployment and legacy settings passed
+Arsenal Command bar, cooldowns, paid queue, rank gates, specialists, mesh budgets, combat, reload and Full Auto passed
+{"actual": "8 checks passed"}

@@ -1,0 +1,50 @@
+from pathlib import Path
+p=Path("scripts/world/RelayField.gd")
+s=p.read_text()
+needle="\t\t_field_visibility()\n\n"
+assert s.count(needle) >=1 and "_field_probe" not in s
+bench=Path("tests/BattleBench.gd").read_text()
+raw=bench[bench.index("\tgame.zoom ="):bench.index("\tprevious = Time.get_ticks_usec()")]
+raw=raw.replace("game.","").replace("bot.configure(game,", "bot.configure(self,").replace("\tvar ops: FieldOperations = ops\n","").replace("PER_TEAM","20").replace("Vector2(12, 19)","Vector2(41,42)")
+body="""
+func _field_probe() -> void:
+	var variant: String = JavaScriptBridge.get_interface("window").location.hash
+	await get_tree().create_timer(0.7).timeout
+	await _deploy(false, 0, 173, 192, 2, 1, Commanders.Mode.FREE, [], [])
+	set_process(false)
+	ops.advisor.set_paused(true)
+	var fast: bool = "fast" in variant
+	var storm: bool = "storm" in variant
+	var crowd: bool = "crowd" in variant
+	if crowd:
+		GameState.planets.open_conflict = true
+"""+''.join('\t'+line+'\n' for line in raw.splitlines())+"""
+	var spans: Array[float] = []
+	var lag: Array = []
+	var lit: Array[int] = []
+	var previous: int = Time.get_ticks_usec()
+	var step: int = 0
+	var peak: int = 0
+	var delta: float = 1.0 / (30.0 if crowd and not fast else 60.0)
+	for frame: int in 174:
+		var start: int = Time.get_ticks_usec()
+		if not crowd and frame in [60,120]:
+			ops.destroy(ops.units[1], "Drill")
+		if storm:
+			ops.events._front.clock += delta * minf(ops.speed, 2.0)
+		_process(delta)
+		if ops.renderer.flash.visible:
+			lit.append(frame)
+		peak = maxi(peak, ops.battle.shots.size())
+		if frame >= 24:
+			spans.append((start-previous)/1000.0)
+			if start-previous > 33000:
+				lag.append([frame,(start-previous)/1000.0,step / 1000.0])
+		previous = start
+		step = Time.get_ticks_usec() - start
+		await get_tree().process_frame
+	spans.sort()
+	print("LIGHT ",JSON.stringify([variant, FieldOperations.kharos(), spans.max(), lag, lit, ops.units.size(), peak, spans[74], spans[142], spans[148]]))
+
+"""
+p.write_text(s.replace(needle,needle+"\t\t_field_probe()\n"+body,1))

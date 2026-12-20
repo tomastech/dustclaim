@@ -1,0 +1,22 @@
+extends "res://K03.gd"
+
+func run() -> void:
+	for point:Vector2 in [Vector2(46,51.6),Vector2(46,32.4)]:
+		init(173,1,true)
+		manual()
+		var rover:=game.rover
+		ops.select_unit(rover)
+		view(CENTER)
+		game.hud.arm("MOVE")
+		var pixel:=game.screen(point)
+		game._click(pixel,false)
+		print("CLICK ",point," pixel ",pixel," world ",game.project(pixel)," path ",rover.path)
+		assert(rover.state=="MOVE")
+		for tick:int in 1800:
+			game._process(0.05)
+			if tick>20 and rover.path.is_empty():break
+		print("ARRIVE ",rover.pos," selected ",ops.unit==rover," open ",not game.navigation.is_point_solid(Vector2i(rover.pos.round())))
+		for i:int in 12:
+			view(CENTER,34,TAU*i/12.0)
+			await grab("stop-%02d-%02d"%[roundi(point.y),i])
+

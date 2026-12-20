@@ -1,0 +1,117 @@
+extends "res://tests/HistoryTest.gd"
+func _ready() -> void:
+	AudioSynth.muted=true
+	for stem:AudioStreamPlayer in AudioSynth._score:stem.stop()
+	game.set_process(false)
+	game.set_process_input(false)
+	game.set_process_unhandled_input(false)
+	var marks:=Control.new()
+	game.hud.add_child(marks)
+	var obs:Array=[]
+	marks.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	marks.draw.connect(func():
+		for v:Array in obs:
+			marks.draw_circle(v[0],1.7,Color(0.9,0.12,0.08,0.9) if not v[1] else Color(0.08,0.95,0.53,0.6))
+	)
+	for world:int in [2,4]:
+		assert(GameState.start_game("Kinetix Corp",173,192,2,1,world>=0,0,[],[],world>=0,world))
+		ops.opening.reset({},false)
+		_view()
+		game.follow=false
+		game.zoom=18
+		var point:=ops.vein(SEAM)
+		game.focus=point
+		game.yaw=0.1
+		game.hud.show()
+		ops.select_group([])
+		OrbitUI.motion=false
+		_survey(point+Vector2(7,6))
+		game._process(0.001)
+		var node:=game.terrain.get_node("AetherSilica") as MultiMeshInstance3D
+		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var initial:=game.terrain.ore_tips[SEAM]
+		var prev:=0
+		for amount:int in [0,450,875,900]:
+			assert(ops.extract_ore(SEAM,amount-prev)==amount-prev)
+			prev=amount
+			history.tick(ops,0.31)
+			assert(ops.known_ore(SEAM)==(amount<900))
+			var ht:=game.terrain.ore_tips[SEAM]
+			var total:=0
+			var failed:=0
+			var mid:=0
+			var top:=0
+			var shadow:=0
+			var old:=0
+			var oldwrong:=0
+			var extra:=0
+			var added:=0
+			var drop:=0
+			for z:int in [18,36,68]:
+				for yaw:int in 4:
+					game.zoom=z
+					game.yaw=0.1+yaw*PI/2
+					obs.clear()
+					marks.queue_redraw()
+					game._process(0.0)
+					var tip:=game.screen(point,ht)
+					var base:=game.screen(point)
+					var fixed:=game.screen(point,1.4)
+					var high:=game.screen(point,initial*0.9)
+					if game.project(high).distance_to(point)>2.6 and high.y<tip.y-2:
+						old+=1
+						oldwrong+=int(ops.known_ore(SEAM) and ops._ore_pick(SEAM,game.project(high),high))
+					if amount==900:continue
+					node.visible=true
+					for i:int in 2:await RenderingServer.frame_post_draw
+					var real:=get_viewport().get_texture().get_image()
+					node.visible=false
+					for i:int in 2:await RenderingServer.frame_post_draw
+					var empty:=get_viewport().get_texture().get_image()
+					node.visible=true
+					for x:int in range(512,689,4 if z==18 else 2):
+						for y:int in range(int(tip.y)-10,int(base.y)+27,4 if z==18 else 2):
+							var px:=Vector2(x,y)
+							var on_ground:=game.project(px)
+							var ground:=on_ground.distance_to(point)<2.6
+							var hit:=ops._ore_pick(SEAM,on_ground,px)
+							var prior:=ground or px.distance_to(fixed)<22
+							var color:=real.get_pixel(x,y)
+							if color==empty.get_pixel(x,y):
+								if hit and not prior and not ground:
+									extra+=1
+									if px.y<tip.y-1 or (absf(px.x-base.x)>22):
+										var adjacent:=false
+										for dx:int in range(-10,11,2):
+											for dy:int in range(-10,11,2):
+												if real.get_pixel(x+dx,y+dy)!=empty.get_pixel(x+dx,y+dy):
+													adjacent=true
+													break
+											if adjacent:break
+										if not adjacent:shadow+=1
+								continue
+							if color==empty.get_pixel(x,y):continue
+							var inside:=true
+							for d:Vector2i in [Vector2i.LEFT,Vector2i.UP,Vector2i.RIGHT,Vector2i.DOWN]:
+								if real.get_pixel(x+d.x*2,y+d.y*2)==empty.get_pixel(x+d.x*2,y+d.y*2):
+									inside=false
+									break
+							if not inside:continue
+							total+=1
+							added+=int(hit and not prior)
+							drop+=int(prior and not hit)
+							if not hit:
+								failed+=1
+								if failed <= 6:print("INTERIOR ",world," ",z," ",yaw," ",px," ",tip," ",base)
+								mid+=int(absf(px.x-base.x)<10)
+								top+=int(px.y<tip.y-1)
+							if z==18 and amount==0:obs.append([px,hit])
+					if z==18 and amount==0 and yaw in [0,1]:
+						marks.queue_redraw()
+						await _photo("Pick%d-%d"%[world,yaw])
+			print("w%d %d left %d samples %d miss %d center %d top +%d/-%d old tip %d/%d wrong non-ore outside tolerance %d/%d"%[world,900-amount,total,failed,mid,top,added,drop,oldwrong,old,shadow,extra])
+			assert(oldwrong==0)
+			if shadow>0:print("outside 10px ",shadow)
+	await get_tree().process_frame
+	get_tree().quit(0)
+

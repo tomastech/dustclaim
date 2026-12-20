@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://r1agecssbvqr"]
+
+[ext_resource type="Script" uid="uid://dfsuayl2qhlbh" path="res://tests/BridgeTest.gd" id="1_test"]
+
+[node name="BridgeTest" type="Node" unique_id=1864051661]
+script = ExtResource("1_test")

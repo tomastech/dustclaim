@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where did the load go? · Kharos IV / K03</title>
+<style>
+@font-face{font-family:Chakra;src:url(../../../../assets/textures/ChakraPetch-Bold.ttf)}
+@font-face{font-family:Jet;src:url(../../../../assets/textures/JetBrainsMono.ttf)}
+*{box-sizing:border-box}body{background:#0d141a;color:#fff4df;max-width:1240px;margin:auto;padding:20px;font:17px/1.5 system-ui,sans-serif}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2{font:normal clamp(27px,4vw,48px)/1.1 Chakra,sans-serif;margin:12px 0}
+h2{font-size:30px;margin-top:30px}a{color:#87e4c9}
+.tag,small,button,select{font:14px Jet,monospace}.tag{color:#ffd288;letter-spacing:1px}
+p{margin:8px 0 16px;color:#d9d4c6}small{color:#e8c28c}
+nav{border-top:1px solid #6c5642;padding:12px 0}
+button,select{color:#fff4df;background:#213239;border:1px solid #6c736e;padding:10px 12px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:#10151d;background:#ffd288;border-color:#ffd288}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #87e4c9;outline-offset:3px}
+#plate{position:relative}img,video,svg{display:block;width:100%}#plate svg{position:absolute;inset:0;pointer-events:none}
+svg text{font:18px Jet,monospace;fill:#fff4df;paint-order:stroke;stroke:#0b1419;stroke-width:6;stroke-linejoin:round}
+svg path{stroke:#ffd288;fill:none;stroke-width:2.4;filter:drop-shadow(0 1px 2px #081218)}
+svg .arc{stroke:#87e4c9;marker-end:url(#arrow)}svg .area{fill:#fff4df16;stroke-dasharray:6 5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.grid a{display:block;text-decoration:none}.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.thumb{overflow:hidden;aspect-ratio:1.55}.thumb img{filter:grayscale(1);height:100%;object-fit:cover;transform:scale(2.05);transform-origin:50% 45%}
+#thumbs{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}.pair small{display:block;padding-top:4px}
+.grid strong{display:block;margin:7px 0 2px}footer{border-top:1px solid #6c5642;margin-top:24px;padding-top:10px}
+@media(max-width:600px){body{padding:10px}nav{gap:7px}button,select{font-size:13px;padding:8px}}
+</style>
+<header><span class="tag">DUSTCLAIM　/　KHAROS IV　/　03</span><small>NATIVE • 173 • STAGED • REVIEW COPY</small></header>
+<h1>Where did the load go?</h1>
+<p>Find the working end of the crawler. Follow its crystals to the plant. Which machine tells you the load arrived?</p>
+<nav aria-label="Compare the same moment">
+<div id="angles"></div>
+<div>
+<select id="zoom" aria-label="Orthographic size"><option>17 m</option><option selected>34 m</option><option>86 m</option></select>
+<button id="storm">Sandstorm</button> <button id="turn">Turn 180°</button>
+<button id="gray">Grayscale</button> <button id="ink">Guides</button>
+</div></nav>
+<div id="plate"><a id="open"><img id="scene" width="1200" height="750" style="height:auto" alt=""></a>
+<svg viewBox="0 0 1200 750" aria-hidden="true">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="#87e4c9"/></marker></defs>
+<g id="drawing"></g></svg></div>
+<div class="row"><small id="meta" aria-live="polite"></small><a id="source">Open at 1200 × 750 ↗</a></div>
+<p id="read"></p>
+<p><small>Brass traces the shape to recognise. Mint suggests a direction to test. Guides return to the 34 m opening bearing.</small></p>
+<h2>Strip out the colour</h2>
+<p>Compare the same 34 m crop in clear air and a staged gust. Open either thumbnail for its full colour original.</p>
+<div class="grid" id="thumbs"></div>
+<h2>Watch the load, then the volley</h2>
+<div class="row"><select id="movie" aria-label="Silent gameplay clips"></select><small>34 M • 30 FPS • MUTED • NATIVE SIMULATION</small></div>
+<p id="prompt"></p><video controls playsinline muted preload="metadata" id="player"></video>
+<h2>Read the field in six cuts</h2>
+<p>Open the frames at 100%. For the handoff, compare the same instant from both sides before checking the counters.</p>
+<div class="grid" id="cuts"></div>
+<footer><span class="tag">HUMAN REVIEW PENDING</span><p>Godot 4.8 Compatibility · M1 Max · 1200 × 750 · Kinetix · generated campaign · Normal · two rivals · free-for-all. The firing drill and repair damage were staged. See <a href="K03.md">K03 notes</a> for timing, limits and asset decisions.</p></footer>
+<script>
+const $=id=>document.getElementById(id)
+const plates=[
+['ridge','Sundial','162, −28 · opening','The dish is round against the sand and narrow from behind. Keep its three spokes and one long shadow. The close front view crops the rim. Use the far side of the pad as a second cue.',[
+['area','M522 244Q517 193 568 171Q634 160 645 217Q645 266 598 290Q540 305 522 244Z'],
+['','M645 218L729 126H874'],[747,115,'01  DISH RIM'],
+['area','M682 265Q807 213 834 257Q806 315 663 329Z'],
+['','M766 316L837 391H1010'],[837,381,'02  CAST SHADOW'],
+['arc','M700 502Q574 446 532 353'],[716,511,'03  SAND INTO DARK PLINTH']]],
+['plant','Refinery','130, −26 · 12.00 s','The stacks arrive before the machine works. Keep the dark recess between them. The cream core pulls the eye to the adjacent roof. Hold the intake light until power reaches the plant.',[
+['area','M506 366L554 288L558 249Q571 221 590 245L591 285L627 292L630 264Q649 242 664 266L664 331L636 405Z'],
+['','M558 254L451 181H238'],[242,168,'01  TWO STACKS'],
+['arc','M597 154Q596 233 610 279'],[620,151,'02  SEAT, THEN LIGHT'],
+['area','M472 399L525 304L532 319L500 392L630 416L625 439Z'],
+['','M531 430L472 521H226'],[232,510,'03  BROAD PAD EDGE']]],
+['bite','Crawler','147, −36 · 60% cargo','The scoop faces the seam to the right. The bin behind it holds three visible crystals. Look for its dark opening against the bright load, then compare the plant’s permanently filled intake.',[
+['area','M459 347L471 297L518 298L522 309L552 315L549 374L465 378Z'],
+['','M473 312L389 188H207'],[215,175,'01  CARGO BAY'],
+['arc','M596 337Q547 250 497 319'],[565,245,'02  CHIPS TOWARD BIN'],
+['','M548 363L664 481H838'],[671,471,'03  LOW JAW'],
+['area','M569 366L587 335L610 334L626 368L604 384L580 383Z']]],
+['fire','Volley','41, 42 · 0.10 s','The selected Bastion takes a hit while three heavy guns converge on a single Vanguard. The nearest rock hides part of the lower rover. Turn the view to separate the hull from the rock.',[
+['area','M482 352L507 296L569 302L599 320L575 390L495 375Z'],
+['','M495 306L308 151H118'],[120,140,'01  RECEIVER'],
+['arc','M691 296Q602 285 559 318'],[691,174,'02  THREE GUNS, ONE HULL'],
+['','M782 408L901 485H1090'],[895,473,'03  RETURN HIT'],
+['area','M601 502L637 486L685 501L663 556L641 539Z'],
+['','M605 528L393 588H208'],[213,576,'04  ROCK OVERLAP']]]]
+let index=2
+const flags=['storm','turn','gray','ink']
+const on=id=>$(id).getAttribute('aria-pressed')==='true'
+const press=(id,value)=>$(id).setAttribute('aria-pressed',String(value))
+for(const id of flags){
+ press(id,id==='ink')
+ $(id).onclick=()=>{press(id,!on(id))
+ if(id==='ink'&&on(id)){press('turn',false);$('zoom').selectedIndex=1}
+ if(id==='turn')press('ink',false)
+ draw()}
+}
+$('zoom').onchange=()=>{press('ink',false);draw()}
+const image=(key)=>'frames/'+key+'.png'
+plates.forEach(([key,title],i)=>{
+ const btn=document.createElement('button')
+ btn.textContent=title
+ btn.onclick=()=>{index=i;draw()}
+ $('angles').append(btn)
+ $('thumbs').insertAdjacentHTML('beforeend','<div class="pair">'+['clear','storm'].map((state,j)=>{
+ const path=image(key+'-0'+j+'-34')
+ return '<a href="'+path+'"><div class="thumb"><img src="'+path+'" alt="'+title+' in '+state+'"></div><small>'+title+' · '+state+'</small></a>'
+ }).join('')+'</div>')
+})
+function draw(){
+ const [key,title,detail,read,lines]=plates[index], z=parseInt($('zoom').value)
+ const src=image(key+'-'+Number(on('turn'))+Number(on('storm'))+'-'+z)
+ $('open').href=$('source').href=$('scene').src=src
+ $('scene').style.filter=on('gray')?'grayscale(1)':'none'
+ $('meta').textContent=title+'  /  '+detail+'  /  '+z+' m  /  yaw '+(on('turn')?'3.512':'0.370')+' rad  /  '+(on('storm')?'storm':'clear')
+ $('scene').alt=$('meta').textContent+'. '+read
+ $('read').textContent=read
+ Array.from($('angles').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+ $('drawing').innerHTML=on('ink')?lines.map(([a,b,c])=>c?'<text x="'+a+'" y="'+b+'">'+c+'</text>':'<path class="'+a+'" d="'+b+'"/>').join(''):''
+}
+draw()
+const clips=[
+ ['h4','Pad to receipt · 4×','At 11.13 s the truck turns home. Watch the roof at 12.07 s and the raw silica counter at 12.47 s.'],
+ ['h1','Final bite to receipt · 1×','The load survives the turn. Watch the full bin pass behind the roof, then the shift in the command strip.'],
+ ['h4off','Pad to receipt · 4× Motion Off','Check the stacks, bin and paid state without dust or the turning wheels.'],
+ ['h4near','Neighbouring seam · 4×','The crawler reaches 100 and unloads where it mined. Keep the plant’s receipt legible even when no trip occurs.'],
+ ['f4bare','Volley · 4× HUD hidden','Try naming the victim before playing the version with instruments. Hiding FieldHUD also hides the shot lines.'],
+ ['f4','Volley · 4×','Follow the mint fan to the centre, then locate the incoming hit on the selected tank.'],
+ ['f1','Volley · 1×','Compare outgoing recoil with the dip of a surviving enemy chassis.'],
+ ['f1rev','Volley · 1× reverse','Check whether both flank rovers remain visible.'],
+ ['f4off','Volley · 4× Motion Off','Use the fixed shot direction, damage and kill shapes to follow the same volley.'],
+ ['f4storm','Volley · 4× storm','Check whether the pressure on the selected tank stays legible in blowing grit.']]
+for(const [id,title] of clips)$('movie').add(new Option(title,id))
+$('movie').onchange=()=>{
+ const [key,title,guide]=clips[$('movie').selectedIndex]
+ $('prompt').textContent=guide
+ $('player').src='motion/'+key+'.mp4'
+ $('player').setAttribute('aria-label',title+'. '+guide)
+}
+$('movie').onchange()
+const cuts=[
+ ['Home173','01  Landfall','Sundial to the right.','Home951060807','Second seed'],
+ ['plant-00-34','02  First pad','Look for the unlit stacks.','pristine','Before siting'],
+ ['bite-00-34','03  Bite','The bin fills. Standing remains zero.','arc','Loaded return'],
+ ['dock-00-34','04  Return','The roof masks the full bin.','dock-10-34','Reverse', 'paid-00-34','Receipt','paid-10-34','Reverse receipt'],
+ ['fire-00-34','05  Contact','Trace the three heavy shots.','pre','Before','bare','No HUD','spent','Later'],
+ ['after-00-34','06  Recovery','Pad, cut, twin tracks and wreck bowl.','after-10-34','Reverse','hurt','25%','repair','Repaired']]
+for(const [key,title,desc,...other] of cuts){
+ let html='<div><a href="'+image(key)+'"><img loading="lazy" src="'+image(key)+'" alt="'+desc+'"><strong>'+title+' ↗</strong></a>'+desc+'<br>'
+ for(let i=0;i<other.length;i+=2)html+='<a style="display:inline" href="'+image(other[i])+'">'+other[i+1]+' ↗</a>　'
+ $('cuts').insertAdjacentHTML('beforeend',html+'</div>')
+}
+</script></html>

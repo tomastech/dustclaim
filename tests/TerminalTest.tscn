@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://fa3rnocerjby"]
+
+[ext_resource type="Script" uid="uid://8dr1en0xvat6" path="res://tests/TerminalTest.gd" id="1_test"]
+
+[node name="TerminalTest" type="Node" unique_id=941844007]
+script = ExtResource("1_test")

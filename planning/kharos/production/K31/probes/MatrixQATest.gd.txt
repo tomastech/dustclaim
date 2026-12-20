@@ -1,0 +1,267 @@
+extends "res://tests/KharosPressureTest.gd"
+
+const DT := 0.05
+const MODES := ["Manual", "Assisted", "Full Auto"]
+const HORIZON := 150.0
+var first_id := 0
+var paid := 0
+var receipts := 0
+var at := 0.0
+var delivered := -1.0
+var recovered := -1.0
+var attempt := 0.0
+var rerouted := false
+
+func _ready() -> void:
+	set_process(false)
+	game.set_process(false)
+	game.parser.set_process(false)
+	AudioSynth.muted = true
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	ops.cargo_delivered.connect(_credit)
+	for key: int in SEEDS:
+		for shelf: bool in [false, true]:
+			for mode: String in MODES:
+				for attack: bool in [false, true]:
+					_trial(key, shelf, mode, attack)
+					await get_tree().process_frame
+	if not "--short" in args:
+		for key: int in SEEDS:
+			for shelf: bool in [false, true]:
+				for action: String in ["Hold", "Unload", "Escort"]:
+					_control(key, shelf, action)
+					await get_tree().process_frame
+	print("MATRIX END")
+	get_tree().quit()
+
+func _credit(slip: Dictionary) -> void:
+	paid += int(slip.raw)
+	receipts += 1
+	if slip.unit == first_id and delivered < 0:
+		delivered = at
+	if attempt > 0 and recovered < 0:
+		recovered = at
+	assert(slip.raw == slip.delivered)
+
+func _mode(mode: String) -> void:
+	ops.advisor.set_paused(mode == "Manual")
+	if mode == "Full Auto":
+		ops.advisor.set_autoplay(true)
+	assert(ops.advisor.paused == (mode == "Manual"))
+	assert(ops.advisor.autoplay == (mode == "Full Auto"))
+
+func _reset() -> void:
+	paid = 0
+	receipts = 0
+	delivered = -1
+	recovered = -1
+	at = 0
+	attempt = 0
+	rerouted = false
+	first_id = worker.get_instance_id()
+	abort = ""
+	response = ""
+	warned = false
+	acted = false
+
+func _engage(shelf: bool) -> void:
+	GameState.planets.open_conflict = true
+	var plant: Vector2 = home + (Vector2(-4, -30) if shelf else Vector2(24, 22))
+	outpost = ops.industry._build(NetworkSim.EAST, "SilicaRefinery", 0.0, plant, seam, {"hp":168.0})
+	ops._refresh()
+	refuge = game._nearest(home + (Vector2(-16, -78) if shelf else Vector2(-6, 63)))
+	raider = ops.spawn("BastionTank", refuge, NetworkSim.EAST)
+	raider.hp = 340
+	raider.heading = PI if shelf else 0.0
+	raider.align()
+	ops.vision.refresh()
+	ops._contacts()
+	assert(raider.travel(worker.pos, "ATTACK"))
+
+func _wallet() -> Array:
+	var row := [GameState.credits, GameState.raw_silica]
+	for ip: String in [NetworkSim.EAST, NetworkSim.WEST]:
+		row.append(ops.battle.rivals[ip].credits)
+		row.append(ops.industry._accounts[ip].owed)
+	return row
+
+func _trial(key: int, shelf: bool, mode: String, attack: bool) -> void:
+	_land(key, shelf)
+	_survey()
+	_plant()
+	_reset()
+	worker.hp = 90
+	ops.spawn("KestrelScout", game._nearest(home + (Vector2(5,-44) if shelf else Vector2(21,32))))
+	ops.vision.refresh()
+	ops._contacts()
+	ops.select_unit(worker)
+	assert(ops.seek(worker, seam))
+	_mode(mode)
+	var run := GameState.planets
+	var start := _wallet()
+	var first_dig := -1.0
+	var bin := -1.0
+	var seen := -1.0
+	var lost := -1.0
+	var hurt := -1.0
+	var heat := -1.0
+	var escort_hp := game.rover.hp
+	var watt := 0.0
+	var idle := 0.0
+	var outage := 0.0
+	var loss_value := 0.0
+	var maximum := 0.0
+	var drift := false
+	var loss_before := false
+	var cash_journal: Array = []
+	var fleet: Dictionary = {}
+	var writes: Array = []
+	var imports := 0
+	var exports := 0
+	var credited := 0
+	var reserved := 0
+	var cash_out := 0
+	var last_route := -1
+	var routes: Array = []
+	var deaths := 0
+	var dead_value := 0.0
+	var fleet_at_risk: Array = []
+	var workers_before := {}
+	var exported_raw := 0
+	var min_idle_plant := 0.0
+	var max_idle_plant := 0.0
+	for tick: int in roundi(HORIZON / DT):
+		at = (tick + 1) * DT
+		var loaded := worker.cargo if is_instance_valid(worker) else 0.0
+		var before_cr := GameState.credits
+		var before_stock := GameState.raw_silica
+		var before_ore := paid
+		game._process(DT)
+		for ship: FreightConvoy in ops.convoys.ships:
+			if ship.serial in fleet:
+				continue
+			fleet[ship.serial] = ship
+			var from := Commanders.index(ship.sender)
+			var to := Commanders.index(ship.receiver)
+			writes.append([at,ship.serial,"out",from,to,ship.cargo,ship.price])
+			if ship.sender == "" and ship.cargo == "silica":
+				exports += 40
+				exported_raw += mini(40,before_stock)
+			if ship.receiver == "":
+				reserved += ship.price
+		for serial: int in fleet.keys():
+			var ship: FreightConvoy = fleet[serial]
+			if ship in ops.convoys.ships:
+				continue
+			writes.append([at,ship.serial,"lost" if ship.hp <= 0 else "in",Commanders.index(ship.sender),Commanders.index(ship.receiver),ship.cargo,ship.price])
+			if ship.hp > 0 and ship.receiver == "" and ship.cargo == "silica":
+				imports += 40
+			if ship.hp > 0 and ship.sender == "":
+				credited += ship.price
+			fleet.erase(serial)
+		var queue_idle := true
+		for bot: UnitBase in ops.units:
+			if bot.code != "CrawlerHarvester" or bot.faction != "":
+				continue
+			if bot.mine >= 0 and bot.mine != last_route:
+				last_route = bot.mine
+				routes.append([at,bot.mine])
+			if not bot.holding and bot.state in ["HARVESTING","SEEK_SILICA","UNLOADING","RETURN_TO_REFINERY"]:
+				queue_idle = false
+			workers_before[bot] = bot.cargo
+		for prior: UnitBase in workers_before.keys():
+			if prior not in ops.units:
+				deaths += 1
+				dead_value += workers_before[prior]
+				workers_before.erase(prior)
+		min_idle_plant = min_idle_plant + DT if queue_idle else 0
+		max_idle_plant = maxf(max_idle_plant,min_idle_plant)
+		var cash_shift := GameState.credits - before_cr - (before_stock + paid - before_ore - GameState.raw_silica) * run.ore_value
+		if cash_shift != 0:
+			cash_journal.append([at, cash_shift])
+		watt += DT * maxi(0, GameState.power_mw)
+		if GameState.power_mw < 0:
+			outage += DT
+		if lost < 0 and (not is_instance_valid(worker) or worker.hp <= 0):
+			lost = at
+			loss_before = delivered < 0
+			loss_value = loaded
+		if attack and first_dig > 0:
+			_watch()
+			if warned and seen < 0:
+				seen = at
+		if lost < 0:
+			maximum = maxf(worker.cargo, maximum)
+			if worker.hp < 90 and hurt < 0:
+				hurt = at
+			if worker.mine >= 0 and worker.mine != seam and delivered < 0:
+				rerouted = true
+			if worker.state == "IDLE":
+				idle += DT
+			if first_dig < 0 and worker.cargo > 0:
+				first_dig = at
+				if attack:
+					_engage(shelf)
+			if worker.state == "RETURN_TO_REFINERY" and bin < 0:
+				bin = at
+			if heat < 0 and ops.hazard.danger(worker):
+				heat = at
+			if mode == "Manual" and worker.state == "IDLE" and worker.cargo == 0 and ops.hazard.warning <= 0 and ops.hazard.breach <= 0:
+				ops.seek(worker, seam)
+		elif attempt == 0:
+			if mode == "Manual":
+				var backup := GridBuilder.HQ + Vector2i(-4 if not shelf else -1, 4)
+				ops.blueprint("SilicaRefinery")
+				if ops.reason(backup).is_empty():
+					ops.place(backup)
+					cash_out += 600
+					attempt = at
+				else:
+					ops.cancel()
+			else:
+				attempt = at
+		if mode == "Manual" and attempt > 0 and lost > 0:
+			for candidate: UnitBase in ops.units:
+				if candidate.code == "CrawlerHarvester" and candidate.faction.is_empty() and candidate.state == "IDLE" and not candidate.holding and ops.hazard.warning <= 0 and ops.hazard.breach <= 0:
+					ops.seek(candidate, seam)
+		if not drift and (run.delivered[0] != paid or run.delivered != run.shares):
+			drift = true
+			print("POOL ", [mode, at, run.delivered, paid, run.shares, run.pooling, run.result])
+		assert(run.delivered[0] == paid and run.delivered.reduce(func(a,b): return a+b) == run.shares.reduce(func(a,b): return a+b))
+	var end := _wallet()
+	var sale: int = (paid + imports - exported_raw - GameState.raw_silica) * run.ore_value
+	var plan := {
+		"trade":writes,"routes":routes,"export":exports,"import":imports,"trade_income":credited,"trade_escrow":reserved,"build":cash_out,"max_idle":max_idle_plant,"loss_count":deaths,"lost_ore":dead_value,"unexplained_cr":int(end[0])-int(start[0])-sale-credited+reserved+cash_out,
+		"cash_journal":cash_journal, "lost_before_first":loss_before, "seed":key, "lane":"shelf" if shelf else "crossing", "control":mode, "attack":attack,
+		"dig":first_dig, "first_return":bin, "first_receipt":delivered, "seen":seen, "attack_end":abort,
+		"hurt":hurt, "warning":heat, "lost":lost, "crew_damage":escort_hp-game.rover.hp,
+		"cargo_lost":loss_value, "rerouted":rerouted, "peak_bin":maximum, "idle":idle,
+		"mean_surplus":watt / at, "below_zero":outage, "recovery_order_or_loss":attempt, "recovered":recovered,
+		"shares":run.shares,"delivered":run.delivered, "count":receipts, "wallet_before":start, "wallet_after":end,
+		"smelted_value":sale, "net_non_sale_cr":int(end[0])-int(start[0])-sale,
+		"remaining":run.remaining, "at":at, "reported_result":run.result, "rank":run.placement()
+	}
+	print("MATRIX ",JSON.stringify(plan))
+
+func _control(key: int, shelf: bool, action: String) -> void:
+	_stage(key, shelf, false)
+	_reset()
+	response = action
+	var sight := -1.0
+	var last := -1.0
+	var hp := game.rover.hp
+	for tick: int in 2700:
+		at = (tick + 1) / 60.0
+		game._process(1.0 / 60.0)
+		if not warned and ops.spotted(raider):
+			sight = at
+		if warned and not acted and action == "Escort":
+			_respond()
+			acted = true
+		_watch()
+		if not abort.is_empty() and last < 0:
+			last = at
+		if last > 0 and raider.pos.distance_to(refuge) < 1 and (worker.hp <= 0 or delivered > 0 and GameState.raw_silica == 0):
+			break
+	print("COUNTER ",JSON.stringify({"seed":key,"route":seam,"response":action,"sight":sight,"breakoff":last,"reason":abort,"receipt":delivered,"total":paid,"escort_damage":hp-game.rover.hp,"cargo_hp":worker.hp,"wallet":_wallet(),"at":at}))

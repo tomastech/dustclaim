@@ -1,0 +1,24 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M1 Max
+
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (750, 370)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M1 Max
+
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (390, 844)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M1 Max
+
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (320, 800)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M1 Max
+
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (450, 760)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M1 Max
+
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (768, 1024)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M1 Max
+
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (1440, 960)

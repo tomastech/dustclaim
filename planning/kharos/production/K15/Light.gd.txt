@@ -1,0 +1,58 @@
+extends "res://tests/BasinTest.gd"
+
+func _ready() -> void:
+	if FileAccess.file_exists(GameState.SAVE_PATH):
+		get_tree().quit(1)
+		return
+	game.set_process(false)
+	game.parser.set_process(false)
+	AudioSynth.muted = true
+	OrbitUI.motion = false
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	for shelf: bool in [true, false]:
+		_land(173, shelf)
+		_survey()
+		_plant()
+		ops.select_unit(worker)
+		ops.seek(worker, seam)
+		for step: int in 650:
+			game._process(0.05)
+			if worker.cargo >= 94.0:
+				break
+		assert(worker.cargo >= 94.0)
+		game.hud.folded = true
+		game.notice_seconds = 0.0
+		ops.paused = true
+		for bearing: int in 2:
+			for z: int in [17, 34, 52, 86]:
+				_overlook(z, 0.37 + bearing * PI)
+				if z <= 34:
+					game.focus = worker.pos
+				await _frame("%d-%d-%d" % [seam, bearing, z])
+		ops.events._remaining = PlanetEvents.DURATION[0] - 3.0
+		ops.events._weather = 0
+		ops.events._apply_weather()
+		_overlook(34.0, 0.37)
+		game.focus = worker.pos
+		await _frame("Storm-%d" % seam)
+		if "--orbit" in args:
+			ops.events._front.visible = false
+			var start: Vector2 = worker.pos
+			var end: Vector2 = ops.grid.center(pad)
+			for i: int in 180:
+				var t: float = smoothstep(0, 179, i)
+				game.focus = start.lerp(end, t)
+				game.yaw = 0.37 + PI * t
+				game.zoom = 21.0 + 34.0 * sin(t * PI)
+				game._process(0)
+				await RenderingServer.frame_post_draw
+	get_tree().quit()
+
+func _frame(key: String) -> void:
+	game._process(0)
+	for frame: int in 3:
+		await RenderingServer.frame_post_draw
+	var pic: Image = get_viewport().get_texture().get_image()
+	assert(pic.save_png(OS.get_environment("PLATES").path_join(key + ".png")) == OK)
+	print(key, " ", worker.cargo, " ", game.camera.size, " ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))

@@ -1,0 +1,35 @@
+card,series,frame,scene,question,accept,x,y,width,height
+R01,K03,bite-11-34.png,03,mining,left,465,192,486,300
+R02,C2,0-1-52.png,01,route,short sand,360,116,480,498
+R03,K03,ridge-10-34.png,01,landmark,right,380,304,805,268
+R04,C2,arc.png,04,return,left,235,222,665,320
+R05,C2,bite-00-34.png,03,mining,right,245,192,486,300
+R06,K03,repair.png,06,condition,repaired,250,301,325,223
+R07,K03,plant-00-34.png,02,assembly,left,344,225,620,286
+R08,K03,bite-00-34.png,03,mining,right,245,192,486,300
+R09,C2,repair.png,06,condition,repaired,250,301,325,223
+R10,K03,fire-11-34.png,05,volley,left to right,260,126,665,490
+R11,K03,dock-10-34.png,04,handoff,full,363,271,564,143
+R12,C2,4-0-52.png,01,route,long basalt,360,116,480,498
+R13,K03,plant-11-34.png,02,assembly,right,233,225,620,286
+R14,C2,bite-11-34.png,03,mining,left,465,192,486,300
+R15,C2,plant-11-34.png,02,assembly,right,233,225,620,286
+R16,C2,fire-11-34.png,05,volley,left to right,260,126,665,490
+R17,K03,after-10-34.png,06,history,right left bottom,250,143,735,395
+R18,K03,after-00-34.png,06,history,left right top,215,172,735,395
+R19,C2,fire-00-34.png,05,volley,right to left,260,126,665,490
+R20,C2,paid-10-34.png,04,handoff,empty,363,271,564,143
+R21,C2,4-1-52.png,01,route,long basalt,360,116,480,498
+R22,K03,fire-00-34.png,05,volley,right to left,260,126,665,490
+R23,K03,arc.png,04,return,left,235,222,665,320
+R24,C2,after-00-34.png,06,history,left right top,215,172,735,395
+R25,K03,ridge-00-34.png,01,landmark,left,48,168,746,300
+R26,C2,after-10-34.png,06,history,right left bottom,250,143,735,395
+R27,K03,hurt.png,06,condition,damaged,250,301,325,223
+R28,C2,plant-00-34.png,02,assembly,left,344,225,620,286
+R29,C2,0-0-52.png,01,route,short sand,360,116,480,498
+R30,C2,hurt.png,06,condition,damaged,250,301,325,223
+R31,C2,dock-10-34.png,04,handoff,full,363,271,564,143
+R32,C2,ridge-10-34.png,01,landmark,right,380,304,805,268
+R33,K03,paid-10-34.png,04,handoff,empty,363,271,564,143
+R34,C2,ridge-00-34.png,01,landmark,left,48,168,746,300

@@ -1,0 +1,62 @@
+import { chromium } from "playwright-core"
+const browser=await chromium.launch({channel:"chrome",args:["--enable-unsafe-swiftshader"]})
+try{
+const context=await browser.newContext({viewport:{width:1200,height:750}})
+const page=await context.newPage()
+const errors=[]
+page.on("pageerror",e=>errors.push(""+e))
+page.on("console",m=>{if(m.type()==="error" || /SCRIPT ERROR/.test(m.text()))errors.push(m.text())})
+await page.addInitScript(()=>{
+ window.states=[]
+ for(const name of ["visibilitychange","focus","blur"])window.addEventListener(name,()=>window.states.push(name+" "+document.visibilityState+" "+document.hasFocus()),true)
+ window.AudioWorkletNode=class extends window.AudioWorkletNode{
+  constructor(...args){super(...args)
+   window.ctx=args[0]
+   window.meter=ctx.createAnalyser()
+   meter.fftSize=4096
+   this.connect(meter)
+   window.read=()=>{const a=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(a);return {active:document.hasFocus(),state:ctx.state,t:ctx.currentTime,max:Math.max(...a.map(Math.abs))}}
+  }}
+})
+const wait=async n=>await page.waitForTimeout(n)
+const key=async v=>page.keyboard.press(v)
+const click=async(x,y)=>page.mouse.click(x,y)
+const measure=async(label)=>console.log(label,JSON.stringify(await page.evaluate(()=>window.read?.())))
+await page.goto("http://127.0.0.1:"+process.argv[2]+"/")
+await page.waitForSelector("#status",{state:"detached",timeout:35000})
+await wait(1400)
+await click(100,300)
+await wait(600)
+await click(984,687)
+await wait(3300)
+await key("Backquote")
+await wait(250)
+await page.screenshot({path:"../live-wheel.png"})
+await key("Escape")
+await measure("playing")
+const cdp=await context.newCDPSession(page)
+await cdp.send('Emulation.setFocusEmulationEnabled',{enabled:false})
+let other=await context.newPage()
+const o=await context.newCDPSession(other)
+await o.send('Emulation.setFocusEmulationEnabled',{enabled:false})
+await other.bringToFront()
+await wait(600)
+await measure("away")
+await page.bringToFront()
+await wait(750)
+await measure("return")
+await page.evaluate(()=>ctx.suspend())
+await measure("suspended")
+await click(643,355)
+await wait(640)
+await measure("resumed")
+await key("m")
+await wait(580)
+await measure("muted")
+await key("m")
+await wait(850)
+await measure("audible")
+console.log("states",await page.evaluate(()=>window.states),"errors",errors.slice(0,8))
+await page.goto("about:blank")
+} finally { await browser.close() }
+

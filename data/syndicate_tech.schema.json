@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DUSTCLAIM syndicate technology",
+  "type": "object",
+  "required": ["Kinetix Corp", "Cipher-Vane Collective", "Aether-Dynamics"],
+  "maxProperties": 3,
+  "additionalProperties": {
+    "type": "object",
+    "required": ["specialty", "starting_software", "tech_tree"],
+    "additionalProperties": false,
+    "properties": {
+      "specialty": {"enum": ["VanguardRover", "SpectreSaboteur", "SkyCraneDrone"]},
+      "starting_software": {
+        "type": "object",
+        "required": ["cracker_v1.bin"],
+        "propertyNames": {"pattern": "^[a-zA-Z0-9._-]{1,64}$"},
+        "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 4096}
+      },
+      "tech_tree": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "required": ["name", "requires", "effect"],
+          "additionalProperties": false,
+          "properties": {
+            "name": {"type": "string", "minLength": 1},
+            "requires": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+            "effect": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    }
+  }
+}

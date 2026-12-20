@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://spfryit2qtxh"]
+
+[ext_resource type="Script" uid="uid://bt26u0sxmp6nm" path="res://scripts/world/BuildingBase.gd" id="1"]
+
+[node name="BuildingBase" type="StaticBody3D" unique_id=1458129934]
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1786069636]

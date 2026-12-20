@@ -1,0 +1,13 @@
+scenario,speed,first_sight_s,first_damage_report_s,report_hint,withdrawal_reason,attacker_home_s,build_paid_s,first_new_delivery_s,delivered_total,credits_at_stop,elapsed_s
+Rescue,1,1.600,9.467,Unload · 100 ore,empty,,,13.450,100,1220,13.450
+Rescue,4,1.600,9.400,Unload · 100 ore,empty,,,13.333,100,1220,13.333
+Escort,1,1.600,8.583,Reserve in 18 s,empty,19.617,,12.567,100,1520,26.583
+Escort,4,1.600,8.533,Reserve in 18 s,empty,19.467,,12.467,100,1520,26.533
+Hauler,1,1.600,9.467,Unload · 100 ore,load,21.067,14.017,,0,620,34.133
+Hauler,4,1.600,9.400,Unload · 100 ore,load,21.000,14.000,,0,620,34.133
+Plant,1,2.650,10.150,Rebuild · 600 CR · 20 s,plant,19.300,19.300,43.283,100,620,43.283
+Plant,4,2.667,10.133,Rebuild · 600 CR · 20 s,plant,19.267,19.267,43.200,100,620,43.200
+Early,1,2.650,10.150,20 s build · 9.8 s left,plant,19.300,,6.633,4075,1520,20.000
+Early,4,2.667,10.133,20 s build · 9.8 s left,plant,19.267,,6.600,4075,1520,20.000
+Dry,1,2.650,10.150,20 s build · 9.8 s left,plant,19.300,,,3975,1220,20.000
+Dry,4,2.667,10.133,20 s build · 9.8 s left,plant,19.267,,,3975,1220,20.000

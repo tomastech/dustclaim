@@ -1,0 +1,14 @@
+.godot/
+.codex/
+.agents/
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.pyc
+__pycache__/
+.DS_Store
+node_modules/
+/build/*
+!/build/.gdignore

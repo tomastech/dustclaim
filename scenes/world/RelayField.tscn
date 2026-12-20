@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://d2sos5jqmags1"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/TacticalWorld.tscn" id="game"]
+
+[node name="RelayField" unique_id=1873138826 instance=ExtResource("game")]
+
+[node name="Sun" parent="." index="1"]
+transform = Transform3D(0.76604444, 0.34062552, -0.54511476, 0, 0.8480481, 0.52991927, 0.6427876, -0.4059417, 0.6496425, 0, 0, 0)

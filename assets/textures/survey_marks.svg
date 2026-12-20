@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="72" viewBox="0 0 384 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+  <path transform="translate(0)" d="M12 2 5 6 3 16 11 22 21 15 19 6Z M5 6 12 10 19 6 M11 22 12 10 12 2 M15 14 17 12"/>
+  <path transform="translate(24)" d="M12 2 1.5 21h21Z M9 17l3-6 3 6 M12 7v1"/>
+  <path transform="translate(48)" d="M5 22V4 M5 6Q10 1 14 4T22 4L20 13Q16 16 13 13T5 14 M2 22h7"/>
+  <path transform="translate(72)" d="M5 8 12 4 19 8v8l-7 4-7-4Z M8 10l4-2 4 2v4l-4 2-4-2Z M12 1v3 M12 20v3 M2 6l3 2 M19 16l3 2 M2 18l3-2 M19 8l3-2"/>
+  <path transform="translate(96)" d="M2 15a10 10 0 0 1 20 0 M2 16q10-2 20 0 M12 3v4 M5 6l3 3 M19 6l-3 3 M12 17v4 M6 20l6-9 6 9"/>
+  <path transform="translate(120)" d="M3 20h18 M4 17v-6h3v6 M10 17V4h4v13 M17 17V8h3v9 M10 1h4"/>
+  <path transform="translate(144)" d="M6 10V7a6 6 0 0 1 12 0v3 M4 10h16v11H4Z M12 14v3"/>
+  <path transform="translate(168)" d="M5 6a9 9 0 1 0 6-3 M12 13 21 4 M17 4h4v4 M12 7a5 5 0 1 0 5 5"/>
+  <path transform="translate(192)" d="M3 10a9 9 0 1 0 18 2 M12 1v18 M3 10h18 M9 3Q3 13 12 21 M15 3q6 10-3 18"/>
+  <path transform="translate(216)" d="M2 12Q12-2 22 12 12 26 2 12Z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 1v2 M12 21v2"/>
+  <path transform="translate(240)" d="M2 21V10L8 14V9l6 5V3h5l2 18Z M6 17v1 M10 17v1 M14 17v1"/>
+  <path transform="translate(264)" d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5Z M12 6v11 M7 9l5-2 5 2"/>
+  <path transform="translate(288)" d="M1 13h5l2-8 4 16 3-13 3 5h5 M3 18h3 M18 18h3"/>
+  <path transform="translate(312)" d="M2 20 11 12 2 4 M12 20l9-8-9-8"/>
+  <path transform="translate(336)" d="M2 7l10-5 10 5-10 5Z M2 12l10 5 10-5 M2 17l10 5 10-5"/>
+  <path transform="translate(360)" d="M13 3 4 12l9 9 M4 12h18"/>
+</svg>

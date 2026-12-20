@@ -1,0 +1,30 @@
+758a77573aa560eb6d963b80d966cae47c8e79291de9312ea482ad16873d593c  scripts/world/PlanOverlay.gd
+f9003ec3d7fa6608f9720ea1e3755f6376b54947312e757f9cf62a3f4d23a5b2  scripts/world/FieldHUD.gd
+0cd8660aead4e319c49e14f6afa694183c4088aa887b1afa95d7a0c90e7b0d8d  tests/KharosHUDTest.gd
+KharosHUD Kharos HUD passed. Grouping, cycling, return to preview and no spend at (64, 64)
+Plans AEGIS map review, independent timers, site redirects, budgets and cancellations passed
+Opening Assisted opening, saved plans, pause, reordering, overrides, redeployment and legacy settings passed
+KharosPassage Kharos passage passed / peaceful settlement and reconciled standing
+{"actual": "4 checks passed"}
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (1200, 750)
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (320, 800)
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (390, 844)
+Kharos HUD passed. Grouping, cycling, return to preview and no spend at (844, 390)
+EVENT 0 OPEN [2000, 0, [0, 0, 0], [0, 0, 0], 8100.0, 3]
+EVENT 160 CANCEL [2000, 0, [0, 0, 0], [0, 0, 0], 8100.0, 3]
+EVENT 228 SLAB [1820, 0, [0, 0, 0], [0, 0, 0], 8100.0, 5]
+EVENT 270 BUILD [1220, 0, [0, 0, 0], [0, 0, 0], 8100.0, 5]
+SEEK CrawlerHarvester true
+EVENT 1470 COMMISSION [1220, 0, [0, 0, 0], [0, 0, 0], 8005.25000000039, 8]
+EVENT 1470 SEEK_SILICA (130.0, -24.0) load 0.0 [1220, 0, [0, 0, 0], [0, 0, 0], 8005.16666666706, 8]
+EVENT 2307 HARVESTING (147.0, -16.0) load 0.0 [1220, 0, [0, 48, 48], [0, 48, 48], 7914.0333333341, 8]
+EVENT 3507 RETURN_TO_REFINERY (147.0, -16.0) load 99.9999999999987 [1220, 0, [0, 144, 144], [0, 144, 144], 7711.08333333489, 9]
+EVENT 3776 UNLOADING (136.0, -17.0) load 99.9999999999987 [1220, 0, [0, 144, 144], [0, 144, 144], 7669.17500000173, 9]
+EVENT 3872 IDLE (136.0, -17.0) load 0.0 [1220, 100, [100, 144, 144], [100, 144, 144], 7652.3750000018, 9]
+EVENT 3910 DAMAGE 640.0 [1277, 81, [100, 144, 144], [100, 144, 144], 7645.72500000183, 9]
+PAID 180 true
+EVENT 3980 REPAIRED 1600.0 [1202, 46, [100, 144, 144], [100, 144, 144], 7633.47500000188, 9]
+EVENT 4050 END  [1304, 12, [100, 144, 144], [100, 144, 144], 7624.00000000192, 9]
+FIGHT  960.0 540.0
+LIVE 934.8 324.0 10
+FINAL 859.2 108.0 1

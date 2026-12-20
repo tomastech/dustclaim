@@ -1,0 +1,12 @@
+00 s   confirmed
+02 s   cancel
+04 s   warning
+06 s   received
+08 s   power
+10 s   bite
+12 s   deposit_b
+14 s   received_b
+16 s   collapse
+18 s   deposit
+20 s   disabled
+22 s   confirmed_b

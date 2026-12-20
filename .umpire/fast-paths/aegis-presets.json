@@ -1,0 +1,18 @@
+{
+  "id": "aegis-presets",
+  "component": ".",
+  "trigger": "Save or switch AEGIS presets, select rules before deployment or diagnose warnings",
+  "route": "/",
+  "steps": [
+    "Run python3 .umpire/game.py import after adding classes. Run python3 .umpire/game.py test Presets Warnings Standing Match.",
+    "Check local storage, switching while paused, pre-match selection, absent rivals, outpost overrides, blocked spending and live recovery.",
+    "Export the current game with python3 .umpire/game.py web and run node .umpire/browser.mjs. Inspect Presets, CompactPresets, PresetSetup, Warning and Unblocked captures."
+  ],
+  "expected": "A named preset survives page reload, applies before the first purchase and switches without resetting the match. The warning opens the right panel and clears when the rule is resolved.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For shared simulation, save changes or releases run python3 .umpire/game.py all and python3 .umpire/game.py large. Verify the single current export with the browser and archive checks in .umpire/project.md."
+}

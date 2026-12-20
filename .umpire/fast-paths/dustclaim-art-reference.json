@@ -1,0 +1,19 @@
+{
+  "id": "dustclaim-art-reference",
+  "component": ".",
+  "trigger": "Establish the DUSTCLAIM visual and motion reference before a HUD, industry or combat pass without starting the game",
+  "steps": [
+    "Read the quality section in .umpire/project.md. Use saved build captures only as references.",
+    "Open build/Assembly-060.png and build/UnderFire.png at actual size. Compare the refinery stage, command hierarchy and compact warning over Build.",
+    "Open build/Impact-02-hit.png. Trace the muzzle, contact, selected hull and cooldown. Check that the marks remain distinct.",
+    "With ffprobe available, run ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames -of csv=p=0 build/Dustclaim-Wrecks.mp4.",
+    "Use the staged clip for timing reference. Record the play distance, the cue to preserve and one concrete improvement before editing."
+  ],
+  "expected": "The refinery is at 60%. Under Fire and Locate remain visible above construction. The selected Bastion has a cooldown. The reference clip reports 1280,800,60/1,948.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For missing or changed references, use the matching HistoryTest, SentryTest or ImpactTest capture instructions in .umpire/project.md when authorised. Require fresh matched views and real-time motion evidence for any new quality claim."
+}

@@ -1,0 +1,56 @@
+extends "res://tests/GuardMatrix.gd"
+
+func _ready() -> void:
+	set_process(false)
+	game.set_process(false)
+	game.parser.set_process(false)
+	AudioSynth.muted = true
+	for stem: AudioStreamPlayer in AudioSynth._score:
+		stem.stop()
+	ops.cargo_delivered.connect(_credit)
+	var key: int = SEEDS[int("--alternate" in args)]
+	var shelf := "--shelf" in args
+	for mode: String in ["Assisted","Full Auto"]:
+		for attack: bool in [true]:
+			GameState.planets.xp = 0
+			GameState.planets.completed = 0
+			GameState.planets.discoveries = 0
+			_trial(key, shelf, mode, attack)
+			_close(key,shelf,mode,attack)
+			await get_tree().process_frame
+	print("FINISH END")
+	get_tree().quit()
+
+func _close(key: int, shelf: bool, mode: String, attack: bool) -> void:
+	var run := GameState.planets
+	var start := run.delivered.duplicate()
+	var actions := 0
+	var last := at
+	var shift := 0.0
+	for tick: int in 4800:
+		if run.result:
+			break
+		if mode == "Manual" and tick % 4 == 0:
+			for driver: UnitBase in ops.units:
+				if driver.faction != "" or driver.code != "CrawlerHarvester" or driver.holding or driver.carrier:
+					continue
+				if driver.state == "HARVESTING" and ops.hazard.danger(driver) and driver.cargo >= 1:
+					if ops.return_to_base(driver):
+						actions += 1
+				elif driver.state == "IDLE" and driver.cargo == 0 and ops.hazard.warning <= 0 and ops.hazard.breach <= 0:
+					if ops.known_ore(seam) and ops.seek(driver,seam):
+						actions += 1
+					else:
+						for id: int in ops.patches.size():
+							if ops.known_ore(id) and ops.seek(driver,id):
+								actions += 1
+								break
+		var previous := run.delivered[0]
+		game._process(0.25)
+		at += game.simulation_delta
+		if previous != run.delivered[0]:
+			last = at
+		if GameState.power_mw < 0:
+			shift += game.simulation_delta
+		assert(run.delivered[0] == paid)
+	print("FINISH ",JSON.stringify({"seed":key,"route":seam,"mode":mode,"attack":attack,"start":start,"end":run.delivered,"shares":run.shares,"wallet":_wallet(),"time":at,"last":last,"actions":actions,"down_after":shift,"rank":run.placement(),"result":run.result,"remaining":run.remaining,"count":receipts,"award":run.award}))

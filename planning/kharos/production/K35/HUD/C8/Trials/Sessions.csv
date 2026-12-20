@@ -1,0 +1,9 @@
+slot,assigned_input,first,second,last,pack_sha256,reviewer,device,os,browser,actual_input,viewport_css,access_settings,audio,motion,profile_code,sheet_ref
+P01,pointer,wheel,strip,direct,,,,,,,,,,,,
+P02,pointer,strip,wheel,direct,,,,,,,,,,,,
+P03,pointer,wheel,strip,direct,,,,,,,,,,,,
+P04,pointer,strip,wheel,direct,,,,,,,,,,,,
+T01,touch,wheel,strip,direct,,,,,,,,,,,,
+T02,touch,strip,wheel,direct,,,,,,,,,,,,
+T03,touch,wheel,strip,direct,,,,,,,,,,,,
+T04,touch,strip,wheel,direct,,,,,,,,,,,,

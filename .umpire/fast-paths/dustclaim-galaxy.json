@@ -1,0 +1,25 @@
+{
+  "id": "dustclaim-galaxy",
+  "component": ".",
+  "trigger": "Verify landing animation, motion controls, scanner, galaxy destination choice, planetary discoveries, Frontier seals, radio stories, dead drops, solo quotas, Full Auto travel, campaign technologies and specialist units, planet terrain, markets, hazards or expeditions",
+  "route": "/",
+  "steps": [
+    "Run python3 .umpire/game.py test Galaxy Frontier Expedition Autoplay Biome Arsenal Planet PlanetEvents Survey in fresh test homes. Verify all 32 story endings, early and late reloads, single ownership, contested 4 m crossings, 125 eight-story cycles, legacy replies across reloads, rank gates, legacy worlds, visits, one payout per settlement, market values, climate, all eighteen expeditions and the second mission discoveries.",
+    "Replace the local export with python3 .umpire/game.py web and verify python3 .umpire/game.py preview. Run node .umpire/browser.mjs --galaxy with UMPIRE_E2E_OUTPUT_DIR set to a new empty local folder.",
+    "Run node .umpire/browser.mjs --motion with a fresh UMPIRE_E2E_OUTPUT_DIR. Check reduced motion, scanner switching, fleet portraits, turret placement and order recovery.",
+    "Use the PlanetEventsTest --weather and --capture checks in .umpire/project.md. Verify static Motion Off for all 18 states, yaw reversal and pulse timing. HistoryTest covers remembered ore, dry arrivals and live paired ruts through a reload.",
+    "Run node .umpire/browser.mjs --still in a fresh UMPIRE_E2E_OUTPUT_DIR to compare paused ground and fog across both modes. Use python3 .umpire/game.py test History Impact Vision Economy Advisor Industry Sentry to check grouped attack reports, aircraft touchdown, excavation, rigid construction, warning focus, crawler evacuation, saved drone falls, damage and fog.",
+    "Run node .umpire/browser.mjs --planet in another empty output directory to verify the Tech journal at both widths.",
+    "Run python3 .umpire/game.py voyage for eight linked Frontier landings, seven announced transfers, support from earned crews and local career recovery. Check all eight Flight Log entries and the archived AEGIS decisions.",
+    "Run node .umpire/browser.mjs --flight in a fresh UMPIRE_E2E_OUTPUT_DIR. Check FirstResult, Voyage, CurrentLanding, CompactVoyage and RecoveredVoyage for an unchanged record across transfer and browser reload. Inspect DeadDrop and CompactDrop for the same offer. Recover on the narrow screen, then check DropRoute and DropRecovered for the winning crew.",
+    "Run node .umpire/browser.mjs --frontier with a fresh UMPIRE_E2E_OUTPUT_DIR. Compare FrontierGalaxy, Charter, CompactCharter, Transmission and Answered. Repeat with --field for order and zoom captures at Sable Vale and Oris Reach.",
+    "Compare Galaxy, CompactGalaxy, Unlocks, CompactUnlocks, Destination, RiftLanding, RiftAtlas and BackOnRift. Confirm the selected planet carries from setup to the map and the chart closes back to the current field."
+  ],
+  "expected": "The landing uses the selected terrain, mineral and quest chain. A new landing uses the earned level and carries agreed settings. Reload restores the previous map and planned destination without duplicating XP.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "For shared changes run python3 .umpire/game.py all and python3 .umpire/game.py large. Run all browser checks and verify the archive using .umpire/project.md."
+}

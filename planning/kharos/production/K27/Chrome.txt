@@ -1,0 +1,14 @@
+playing {"active":true,"state":"running","t":9.018666666666666,"max":0.0557403564453125}
+away {"active":false,"state":"running","t":9.669333333333332,"max":0.103668212890625}
+return {"active":true,"state":"running","t":10.432,"max":0.081512451171875}
+suspended {"active":true,"state":"suspended","t":10.432,"max":0.081512451171875}
+resumed {"active":true,"state":"running","t":11.082666666666666,"max":0.10943603515625}
+muted {"active":true,"state":"running","t":11.669333333333332,"max":0}
+audible {"active":true,"state":"running","t":12.522666666666666,"max":0.1136016845703125}
+states [
+  'focus visible true',
+  'blur visible false',
+  'blur visible false',
+  'focus visible true',
+  'focus visible true'
+] errors []

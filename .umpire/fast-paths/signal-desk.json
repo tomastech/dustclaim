@@ -1,0 +1,18 @@
+{
+  "id": "signal-desk",
+  "component": ".",
+  "trigger": "Verify terminal intercepts, exposure, field sabotage, trade intel or cyber defense",
+  "route": "/",
+  "steps": [
+    "Run python3 .umpire/game.py test Signals Defense Espionage Terminal Convoy using the isolated test homes.",
+    "Check the tape for each scenario, cache claims, convoy visibility and loss of sight, paused transmissions, pact changes, reputation, outages and automatic guard reserves.",
+    "Run python3 .umpire/game.py web and python3 .umpire/game.py preview. Run node .umpire/browser.mjs --signals with UMPIRE_E2E_OUTPUT_DIR set to an empty local directory. Inspect Signals, CompactSignals, Report and Reopened."
+  ],
+  "expected": "A single intercept can deliver intel or interrupt one commander. Exposure affects diplomacy. Guard, decoy, repair and Watch work independently of the spent tape.",
+  "fallbackOn": {
+    "environments": [
+      "release"
+    ]
+  },
+  "fallback": "After simulation or shared state changes run python3 .umpire/game.py all and python3 .umpire/game.py large. Run the browser and archive checks from .umpire/project.md."
+}
