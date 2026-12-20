@@ -54,7 +54,7 @@ jobs:
         run: python3 tools/release.py
       - run: python3 .umpire/game.py all
       - name: Save verified downloads
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Dustclaim
           path: build/release/
@@ -64,6 +64,6 @@ jobs:
         run: unzip -q build/release/Dustclaim-Web.zip -d build/pages
       - name: Upload the tested site
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.upload_pages
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: build/pages/
