@@ -2,6 +2,11 @@ name: Deploy to GitHub Pages
 
 on:
   workflow_dispatch:
+    inputs:
+      revision:
+        description: Full approved main commit ID
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -11,14 +16,58 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify:
+  reuse:
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      restored: ${{ steps.restore.outputs.restored }}
+    steps:
+      - name: Confirm a fresh dispatch for the approved commit
+        env:
+          APPROVED: ${{ inputs.revision }}
+        run: |
+          test "$APPROVED" = "$GITHUB_SHA"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Check the verified Pages artifact
+        id: restore
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if timeout 120s python3 .github/reuse.py; then
+            echo 'restored=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'No matching verified site. Running Verify.'
+          fi
+      - name: Upload the checked Pages archive
+        if: steps.restore.outputs.restored == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  verify:
+    needs: reuse
+    if: needs.reuse.outputs.restored != 'true'
     uses: ./.github/workflows/verify.yml
     with:
       upload_pages: true
 
   deploy:
-    needs: verify
+    needs: [reuse, verify]
+    if: >-
+      !cancelled() && github.run_attempt == '1' && needs.reuse.result == 'success' &&
+      ((needs.reuse.outputs.restored == 'true' && needs.verify.result == 'skipped') ||
+      needs.verify.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -26,6 +26,7 @@ jobs:
           sparse-checkout: |
             /*
             !/planning/
+      - run: python3 -B .github/test_reuse.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
@@ -60,10 +61,11 @@ jobs:
           path: build/release/
           if-no-files-found: error
       - name: Extract the tested site
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.upload_pages
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.upload_pages)
         run: unzip -q build/release/Dustclaim-Web.zip -d build/pages
       - name: Upload the tested site
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.upload_pages
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.upload_pages)
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
+          name: ${{ inputs.upload_pages && 'github-pages' || 'pages' }}
           path: build/pages/
