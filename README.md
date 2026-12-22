@@ -1,6 +1,6 @@
 # DUSTCLAIM
 
-**[Play DUSTCLAIM](https://tomastech.github.io/dustclaim/)** · [0.1.0 pre-release](https://github.com/tomastech/dustclaim/releases/tag/v0.1.0) · [Field guide](FIELD-GUIDE.md) · [Controls](FIELD-GUIDE.md#your-first-six-minutes) · [Release notes](CHANGELOG.md)
+**[Play DUSTCLAIM](https://tomastech.github.io/dustclaim/)** · [Building DUSTCLAIM](https://tomas.tech/lab/dustclaim) · [0.1.0 pre-release](https://github.com/tomastech/dustclaim/releases/tag/v0.1.0) · [Field guide](FIELD-GUIDE.md) · [Controls](FIELD-GUIDE.md#your-first-six-minutes) · [Release notes](CHANGELOG.md)
 
 ![A Vanguard guards the basalt landing pad on Kharos IV. Its reload, health and field orders appear beside the minimap.](media/kharos.png)
 
